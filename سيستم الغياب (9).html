@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5a3d1e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تسجيل الغياب">
+<link rel="manifest" href="manifest.json">
+<title>☥ تسجيل الغياب — عماد صموئيل</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+#scrAct,#scrLgC,#scrTch{display:none!important}
+html[data-copy="1"] #pwScr{display:none!important}
+html[data-copy="1"][data-s="act"] #scrAct{display:flex!important}
+html[data-copy="1"][data-s="login"] #scrLgC{display:flex!important}
+html[data-role="teacher"] #scrLgC{display:none!important}
+html[data-copy="1"][data-role="teacher"][data-s="login"] #scrTch{display:flex!important}
+html[data-copy="1"] .cOwner{display:none!important}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',Tahoma,sans-serif}
+:root{--gold:#d4af37;--gd:#a67c1a;--gl:#f0d780;--bd:#241806;--bm:#6b4a1f;--pp:#f3e6c4;--card:#fdf6dd;--ink:#3b2a14;--red:#c0392b;--grn:#2e8b44}
+body{min-height:100vh;background:var(--pp);background-image:repeating-linear-gradient(90deg,rgba(166,124,26,.06) 0 2px,transparent 2px 80px)}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:rgba(253,246,221,.6);box-shadow:0 0 24px rgba(58,39,18,.25)}
+.hiero{background:var(--bd);color:var(--gold);text-align:center;font-size:14px;letter-spacing:7px;padding:6px;user-select:none}
+.hdr{background:linear-gradient(180deg,#5a3d1e,#7a5426);border-bottom:4px solid var(--gold);text-align:center;padding:15px 58px 12px;position:relative;min-height:90px}
+.hdr h1{font-family:'Amiri',serif;font-size:24px;color:var(--gl);text-shadow:0 2px 5px rgba(0,0,0,.6);line-height:1.35;font-weight:700}
+.hdr .sub{color:#e8d9a8;font-size:12.5px;margin-top:4px;font-weight:700}
+.hdr .dt{color:#fff;font-size:12.5px;font-weight:800;background:rgba(0,0,0,.3);border-radius:15px;padding:4px 14px;display:inline-block;margin-top:6px}
+.hdr .out{position:absolute;top:12px;left:10px;background:rgba(0,0,0,.35);border:1.5px solid var(--gold);color:var(--gl);border-radius:18px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.ct{flex:1;padding:13px 12px 90px}
+.pw{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#241806,#3a2712);padding:18px;overflow-y:auto}
+.pwc{background:var(--card);border:2.5px solid var(--gold);border-radius:16px;padding:26px 22px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 40px rgba(212,175,55,.3);margin:auto}
+.pwc .ankh{font-size:42px;color:var(--gd)}
+.pwc h2{font-family:'Amiri',serif;font-size:25px;color:var(--bm);margin:4px 0}
+.pwc .s{font-size:12.5px;color:#8a7440;margin-bottom:14px;font-weight:700}
+.vw{display:none}.vw.on{display:block;animation:fd .25s}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.ttl{color:var(--bm);font-weight:800;font-size:15.5px;margin:2px 0 10px}.ttl::before{content:"☥ ";color:var(--gd)}
+.cd{background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:13px;margin-bottom:13px;box-shadow:0 2px 8px rgba(107,74,31,.18)}
+label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid #c9a961;border-radius:8px;font-size:14px;background:#fffdf2;color:var(--ink);margin-bottom:10px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3px rgba(212,175,55,.25)}
+.bt{display:block;width:100%;padding:12px;border:none;border-radius:9px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
+.bt:active{filter:brightness(.88)}
+.bg{background:linear-gradient(180deg,#ecd06a,#c9992e);color:var(--bd);border:1px solid var(--gd)}
+.bl{background:linear-gradient(180deg,#2e5aa8,#1d3f72);color:#fff;border:1px solid #16305a}
+.br{background:linear-gradient(180deg,#d9534f,#a93226);color:#fff;border:1px solid #8c2a20}
+.bo{background:transparent;color:var(--bm);border:1.5px solid var(--gd)}
+.bs{width:auto;display:inline-block;padding:8px 15px;font-size:13px}
+.rw{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.rw .bt{margin-top:0;flex:1}
+.bn{background:linear-gradient(180deg,#ecd06a,#d9b64f);border:2px solid var(--gd);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:14px;color:var(--bd);margin-bottom:12px}
+.bn.hol{background:linear-gradient(180deg,#e8b7ad,#d98c7d);color:#5c1e14}
+.stu{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px dashed rgba(166,124,26,.4)}
+.stu:nth-child(odd){background:rgba(236,208,106,.12)}
+.sn{font-size:14px;font-weight:600;flex:1}
+.ab{padding:5px 13px;border-radius:20px;border:2px solid var(--gd);background:#fffdf2;color:var(--bm);font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}
+.ab.j{background:linear-gradient(180deg,#f4c96b,#dda328);border-color:#b8860b;color:#4a3508}
+.ab.g{background:linear-gradient(180deg,#d9534f,#a93226);border-color:#8c2a20;color:#fff}
+.bdg{background:var(--red);color:#fff;border-radius:12px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.bdg.j{background:#b8860b}
+.em{text-align:center;color:#9a8250;padding:22px 8px;font-size:13.5px}
+.inf{font-size:13px;color:#7a6330;margin-bottom:8px;font-weight:600}
+.lk{background:#eaf5ec;border:2px solid var(--grn);border-radius:10px;padding:12px}
+.lk h4{color:var(--grn);font-size:15px;margin-bottom:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.tbl th,.tbl td{border:1px solid #d8bf7e;padding:5px 4px;text-align:center}
+.tbl th{background:var(--bm);color:var(--gl);font-size:11.5px}
+.tbl .tt td{background:rgba(236,208,106,.4);font-weight:800}
+.tbl .nr td{color:#b09b6a;font-style:italic;background:#faf4e0}
+.tbl tr.late td{background:#ffe3df!important;color:var(--red);font-weight:800}
+.pc{font-weight:800}.pg{color:var(--grn)}.pm{color:#b8860b}.pb{color:var(--red)}
+.big{font-size:30px;font-weight:800;text-align:center;margin:4px}
+.big small{font-size:12px;color:#7a6330;display:block;font-weight:700}
+.ch{background:#fff8e0;border:1.5px solid var(--gold);border-radius:12px;padding:13px 10px 8px;margin-bottom:12px}
+.cbs{display:flex;align-items:flex-end;justify-content:space-around;height:150px;gap:4px;overflow-x:auto}
+.cw{display:flex;flex-direction:column;align-items:center;flex:1;min-width:36px}
+.cp{display:flex;align-items:flex-end;gap:3px;height:115px}
+.cb{width:14px;border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.cb.p{background:linear-gradient(180deg,#3ae375,#1faf57)}
+.cb.a{background:linear-gradient(180deg,#ff8574,#c0392b)}
+.cb b{position:absolute;top:-14px;right:50%;transform:translateX(50%);font-size:9.5px;color:var(--bm)}
+.cl{font-size:10px;margin-top:4px;font-weight:800;color:var(--bm);white-space:nowrap}
+.lg2{text-align:center;font-size:11.5px;font-weight:700;color:var(--bm);margin-top:6px;display:flex;justify-content:center;gap:14px}
+.hcard{background:#fff8e0;border:1px solid rgba(166,124,26,.5);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+.hm{font-size:11px;color:#8a7440;margin-bottom:4px;font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.hcard pre{white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.7}
+.nt{font-size:11.5px;color:#8a7440;background:rgba(236,208,106,.25);border:1px dashed var(--gd);border-radius:8px;padding:8px 10px;line-height:1.8}
+.orn{text-align:center;color:var(--gd);font-size:13px;letter-spacing:9px;margin:6px 0;user-select:none}
+.nv{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;background:linear-gradient(0deg,var(--bd),#3a2a12);border-top:2.5px solid var(--gold);z-index:10}
+.nv button{flex:1;padding:9px 1px;border:none;background:none;font-size:9.5px;font-weight:700;cursor:pointer;color:#b39b5e;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+.nv .ic{font-size:18px;line-height:1}
+.nv button.on{color:var(--gl);text-shadow:0 0 10px rgba(212,175,55,.55)}
+#tst{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bd);color:var(--gl);padding:10px 20px;border-radius:24px;border:1px solid var(--gold);font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:40;max-width:92%}
+#tst.sh{opacity:1;transform:translateX(-50%)}
+.sx{overflow-x:auto;border:1.5px solid var(--gold);border-radius:10px;background:#fffdf2}
+.gt{border-collapse:collapse;font-size:10px;white-space:nowrap}
+.gt th,.gt td{border:1px solid #d8bf7e;padding:3px 4px;text-align:center}
+.gt th{background:var(--bm);color:var(--gl);font-size:9px;position:sticky;top:0}
+.gt td.nm{position:sticky;right:0;background:#fdf6dd;font-weight:700;font-size:10.5px;max-width:125px;overflow:hidden;text-overflow:ellipsis;text-align:right;z-index:2}
+.gt tr:nth-child(odd) td.nm{background:#f6ecc9}
+.gt .ab2{background:#f8d0c9;color:var(--red);font-weight:800}
+.gt .abj{background:#fdeeca;color:#b8860b;font-weight:800}
+.gt .ft{background:#eee6cd;color:#b7a670}
+.gt .pr{color:var(--grn)}
+.sg{display:flex;gap:6px;margin-bottom:10px}
+.sg button{flex:1;padding:9px;border:1.5px solid var(--gd);background:#fffdf2;border-radius:8px;font-weight:800;font-size:12.5px;color:var(--bm);cursor:pointer;font-family:inherit}
+.sg button.on{background:linear-gradient(180deg,#ecd06a,#c9992e);color:var(--bd)}
+.lb2{background:#ffe3df;border:2px solid var(--red);border-radius:10px;padding:10px;color:var(--red);font-weight:800;font-size:13px;margin-bottom:10px;line-height:1.9}
+.ok{background:#eaf5ec;border:2px solid var(--grn);border-radius:10px;padding:10px;color:var(--grn);font-weight:800;font-size:13px;margin-bottom:10px}
+.bcd{font-family:monospace;font-size:28px;font-weight:800;letter-spacing:8px;direction:ltr;text-align:center;background:#fffbe8;border:2px dashed var(--gd);border-radius:10px;padding:10px;color:var(--bd);margin:8px 0}
+.lrow{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:7px 4px;border-bottom:1px dashed rgba(166,124,26,.4)}
+.pr-bar{height:13px;background:#e9dfc0;border-radius:8px;overflow:hidden;border:1px solid var(--gd);margin:6px 0}
+.pr-bar i{display:block;height:100%;background:linear-gradient(90deg,#1faf57,#3ae375)}
+.codein{direction:ltr;text-align:center;letter-spacing:11px;font-weight:800;font-size:26px!important;font-family:monospace;padding:12px!important}
+.waB{background:linear-gradient(180deg,#25d366,#0e8f6f);color:#fff;border:none;border-radius:12px;padding:3px 9px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;margin-right:3px}
+.noWa{color:var(--red);font-size:10px;font-weight:800;white-space:nowrap}
+.btnEdit{display:block;width:100%;padding:13px;border:none;border-radius:10px;font-size:15.5px;font-weight:800;cursor:pointer;margin:10px 0 4px;background:linear-gradient(180deg,#4a90d9,#2e5aa8);color:#fff;border:2px solid #16305a;box-shadow:0 3px 8px rgba(46,90,168,.4)}
+.btnEdit:active{filter:brightness(.88)}
+.editModal{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(20,12,4,.85);padding:18px}
+.editModal .pwc{max-width:360px}
+/* ★ واجهة الدردشة — شبيهة بواتساب */
+.chatW{background:#e8ddd0;border:1.5px solid var(--gd);border-radius:12px;margin-bottom:11px;overflow:hidden}
+.chatH{background:linear-gradient(180deg,var(--bm),#54391a);color:var(--gl);padding:8px 11px;display:flex;align-items:center;gap:9px}
+.chatA{width:36px;height:36px;border-radius:50%;background:var(--gl);color:var(--bm);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.chatN{flex:1;min-width:0}.chatN b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatN small{font-size:10.5px;opacity:.8}
+.chatB{background:#fffdf5;margin:8px;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.9;border:1px solid #d8bf7e;white-space:pre-wrap;max-height:180px;overflow-y:auto}
+.chatF{display:flex;gap:6px;padding:0 8px 8px}
+.chatF .bt{margin:0;flex:1}
+.impOk{background:var(--grn);color:#fff;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:800}
+/* ★ تسجيل الغياب الإجمالي — للبرنامج فقط (مخفي في ملفات المعلمين) */
+html[data-role="teacher"] .blkO{display:none!important}
+.blkLst{max-height:175px;overflow-y:auto;border:1.5px solid #c9a961;border-radius:8px;background:#fffdf2;margin-bottom:10px}
+.blkRow{display:flex;align-items:center;gap:7px;padding:6px 9px;border-bottom:1px dashed rgba(166,124,26,.3);font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.blkRow input{width:auto;margin:0}
+.blkRow small{color:#8a7440;white-space:nowrap}
+.blkRow:nth-child(odd){background:rgba(236,208,106,.12)}
+/* ★ النافذة بحجم الشاشة — لا تتجاوز ارتفاع الشاشة أبداً: القائمة تتمدد وتُسحب داخلياً فقط */
+.editModal{overflow-y:auto}
+#blkM{padding:10px}
+#blkM .pwc{max-width:430px;max-height:100%;display:flex;flex-direction:column;padding:12px 13px;text-align:center;overflow-y:auto}
+#blkM .blkTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+#blkM .blkTi{font-family:'Amiri',serif;font-size:19px;color:var(--bm);font-weight:700;flex:1;text-align:right}
+#blkM .pwc .s{margin-bottom:8px}
+#blkM label{margin:0 0 3px;font-size:12.5px}
+#blkM input,#blkM select{padding:8px;margin-bottom:6px;font-size:13.5px}
+#blkM .pwc .bt{padding:10px;font-size:14px;margin-top:6px}
+#blkM .bs{padding:6px 12px;font-size:12.5px}
+#blkM .inf{margin-bottom:4px}
+#blkLst{flex:1 1 auto;min-height:52px;max-height:none;margin-bottom:8px}
+#blkRes{margin:6px 0 0;max-height:72px;overflow-y:auto}
+/* ★ زر التثبيت مخفي افتراضياً — يظهر تلقائياً فقط عندما يدعم المتصفح التثبيت المباشر (عند الفتح من رابط) */
+#pinHdr,#pinCard{display:none}
+</style>
+</head>
+<body>
+
+<div id="pwScr" class="pw">
+ <div class="pwc">
+  <div class="ankh">𓂀</div><h2>تسجيل الغياب</h2>
+  <div class="s">☥ النسخة الرئيسية — لعماد صموئيل ☥</div>
+  <label>🔑 باسورد المالك:</label>
+  <input type="password" id="pwIn" placeholder="••••">
+  <button class="bt bg" onclick="ownerLogin()">دخول 🔑</button>
+  <div class="nt">الافتراضي <b>owner123</b> — كود الاسترداد: <b>EMAD-2026</b></div>
+ </div>
+</div>
+
+<div id="scrAct" class="pw">
+ <div class="pwc">
+  <div class="ankh">𓂀</div><h2>تسجيل الغياب</h2>
+  <div class="s">🔓 تفعيل النسخة المرخّصة — <b id="acSch"></b></div>
+  <label>🔑 كود التفعيل (5 خانات):</label>
+  <input id="aCd" class="codein" maxlength="5" placeholder="•••••">
+  <button class="bt bg" onclick="actV()">تحقق من الكود</button>
+  <div id="aS2" style="display:none">
+   <label style="margin-top:12px">✅ الكود صحيح — عيّن باسورد المدير:</label>
+   <input type="password" id="aP1" placeholder="الباسورد الجديد (4 خانات فأكثر)">
+   <input type="password" id="aP2" placeholder="تأكيد الباسورد">
+   <button class="bt bg" onclick="actS()">حفظ وإتمام التفعيل</button>
+  </div>
+  <div class="nt">📌 الأول+1=<b>1/1</b> — KG1+1=<b>1/KG1</b> — أولى ع+3=<b>3/1ع</b><br>💾 حفظ تلقائي دائم مثل أي تطبيق — بياناتك تبقى بعد الإغلاق بلا أي خطوة إضافية.</div>
+ </div>
+</div>
+
+<!-- ★ زر «نسيت الباسورد؟» — إعادة التعيين عبر كود التفعيل -->
+<div id="scrLgC" class="pw">
+ <div class="pwc">
+  <div class="ankh">𓂀</div><h2>تسجيل الغياب</h2>
+  <div class="s">🏫 <b id="lgSch"></b></div>
+  <label>🔑 باسورد المدير:</label>
+  <input type="password" id="lgPw" placeholder="••••">
+  <button class="bt bg" onclick="copyAdminLogin()">دخول 👑</button>
+  <button class="bt bo" style="margin-top:6px" onclick="forgotPw()">🔑 نسيت الباسورد؟ — إعادة تعيين بالكود</button>
+  <div class="nt">الباسورد الذي عيّنته عند التفعيل — يُغيَّر من «⚙️ إعدادات».</div>
+ </div>
+</div>
+
+<div id="scrTch" class="pw">
+ <div class="pwc">
+  <div class="ankh">𓂀</div><h2>تسجيل الغياب</h2>
+  <div class="s">👨‍🏫 نسخة معلم — 🏛 <b id="tClsName"></b></div>
+  <label>اسم المعلم:</label>
+  <input id="tNm" placeholder="اكتب اسمك">
+  <button class="bt bg" onclick="tGo()">دخول للتسجيل 🏛</button>
+  <!-- ★ ملف .kg واحد + فتح محادثة المسؤول -->
+  <div class="nt">سجّل ع/غ ثم «💾 حفظ وتصدير» — يُنزَّل <b>ملف الرسالة (.kg)</b> وتفتح محادثة المسؤول — أرفق الملف من 📎 وأرسل.</div>
+ </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+ <div class="hiero">𓂀 𓋹 𓆣 𓅓 𓊽 𓇳 𓁹 𓂀 𓋹 𓆣 𓊽</div>
+ <div class="hdr">
+  <h1 id="hSch">☥ تسجيل الغياب ☥</h1>
+  <div class="sub" id="hSub"></div>
+  <div class="dt" id="hDt"></div>
+  <div class="out" onclick="out()">🚪 خروج</div>
+  <div class="out" id="pinHdr" style="left:auto;right:10px;cursor:pointer" onclick="pinApp()">📌 تثبيت</div>
+ </div>
+ <div class="ct">
+
+  <div id="v-main" class="vw on">
+   <div class="bn" id="bn"></div>
+   <div id="dateW" style="display:none" class="cd">
+    <label>📅 تاريخ التسجيل (أي يوم — حتى الأيام السابقة والعطل):</label>
+    <div class="rw" style="margin:0">
+     <div style="flex:2"><input type="date" id="dIn" onchange="setD(this.value)" style="margin:0"></div>
+     <div style="flex:1"><button class="bt bo" onclick="setD(todayKey())">اليوم</button></div>
+    </div>
+   </div>
+   <div class="cd">
+    <label>🔀 الترتيب:</label>
+    <!-- ★ كما ورد في الإكسيل فقط -->
+    <select id="srt" style="margin:0" disabled>
+     <option value="excel">📄 كما ورد في ملف الإكسيل</option>
+    </select>
+   </div>
+   <div class="cd">
+    <label>🏛 اختر الفصل:</label>
+    <select id="cls" onchange="pickCls()"><option value="">-- اختر الفصل --</option></select>
+    <div class="inf" id="clsInf"></div>
+   </div>
+   <!-- ★ أيقونة تسجيل الغياب الإجمالي — داخل صفحة التسجيل فقط (غير متاحة في ملفات المعلمين) -->
+   <div class="cd blkO" id="blkCard">
+    <button class="bt bl" style="margin:0" onclick="blkOpen()">🎯 تسجيل غياب إجمالي — لعدة أيام (من — إلى)</button>
+    <div class="inf" id="blkInf" style="margin:8px 0 0;text-align:center">غياب تلميذ أو أكثر على كل الأيام من تاريخ إلى تاريخ — يُرحَّل لكل يوم، ويبقى كل يوم مفتوحاً للتعديل وتسجيل الباقيين قبل القفل والتصدير</div>
+   </div>
+   <div class="cd" style="text-align:center;padding:10px 12px">
+    <button class="bt bo" id="holBtn" style="margin:0" onclick="holToggle()">🎉 عطلة رسمية — لهذا اليوم</button>
+    <div class="inf" id="holInf" style="margin:6px 0 0"></div>
+   </div>
+   <div id="list"></div>
+   <div class="orn">☥ ☥ ☥</div>
+   <button class="bt bg" id="saveB">💾 حفظ وتصدير — إغلاق تسجيل اليوم</button>
+   <button class="bt bo" id="clrB">🔄 تفريغ التحديدات</button>
+   <div class="nt" style="margin-top:8px">🔘 دورة الغياب: ضغطة <b>واحدة</b> = 🚫 غياب بدون عذر ← ضغطتان متتاليتان = 📄 غياب بعذر ← ثلاث ضغطات = ↩ إلغاء التحديد<br>🎯 «تسجيل غياب إجمالي» يسجّل تلميذاً أو أكثر غياباً لكل الأيام من — إلى دفعة واحدة<br>📱 زر الإشعار يظهر بجوار الطالب تلقائياً عند تجاوز حد الغياب — والإرسال الجماعي من تبويب <b>📩 إشعارات</b></div>
+  </div>
+
+  <!-- ★ الاستيراد: ملفات دفعة واحدة + لصق نصي احتياطي -->
+  <div id="v-imp" class="vw">
+   <div class="ttl">📥 استيراد التسجيلات</div>
+   <div class="cd">
+    <label>📂 استيراد ملفات التسجيل — دفعة واحدة</label>
+    <div class="nt" style="margin-bottom:8px">تتجمّع ملفات المعلمين في مجلد <b>التنزيلات</b> — اضغط الاختيار وحدد <b>كل الملفات معاً</b> لتُستورد مرة واحدة.</div>
+    <input type="file" id="kgF" accept=".kg,.txt,text/plain" multiple>
+    <div class="inf" id="fInf"></div>
+   </div>
+   <div class="cd">
+    <label>📋 أو: لصق رسالة/كود نصي (احتياطي)</label>
+    <textarea id="waBox" rows="4" placeholder="الصق الرسائل هنا..."></textarea>
+    <div class="rw"><button class="bt bl" onclick="impWa()">📥 استيراد وتسجيل</button><button class="bt bo" onclick="gb('waBox').value=''">🧹 مسح</button></div>
+    <div class="inf" id="waInf"></div>
+   </div>
+   <div class="ttl">📋 حالة تسجيل اليوم</div>
+   <div class="cd">
+    <div class="bn" id="mBn" style="margin-bottom:6px"></div>
+    <div class="rw" style="margin:0 0 6px">
+     <div style="flex:1"><label style="margin:0">⏰ تنبيه التأخر:</label></div>
+     <div style="flex:1"><input type="time" id="ltIn" onchange="setLate(this.value)" style="margin:0"></div>
+     <div style="flex:1"><button class="bt bo" onclick="mon()">🔄</button></div>
+    </div>
+    <div id="lateBx"></div>
+    <div class="inf" id="mInf" style="text-align:center"></div>
+    <div class="pr-bar"><i id="mPr" style="width:0%"></i></div>
+   </div>
+   <div id="mTbl"></div>
+  </div>
+
+  <!-- ★ صندوق الرسائل — واجهة شبيهة بواتساب -->
+  <div id="v-msg" class="vw">
+   <div class="ttl">💬 الرسائل الواردة</div>
+   <div class="cd">
+    <div class="nt" style="margin-bottom:8px">صندوق استلام تسجيلات المعلمين — كل معلم يظهر كمحادثة مستقلة بأحدث رسائله.<br>📁 زر «استيراد ملفات» يفتح منتقي الملفات — حدد <b>كل ملفات .kg</b> معاً فتُسجَّل فوراً وتظهر هنا كمحادثات.</div>
+    <div class="rw">
+     <div style="flex:1"><button class="bt bg" onclick="gb('kgF2').click()">📁 استيراد ملفات .kg</button></div>
+     <div style="flex:1"><button class="bt bo" onclick="drawMsgs()">🔄 تحديث</button></div>
+    </div>
+    <input type="file" id="kgF2" accept=".kg,.txt" multiple style="display:none">
+    <div class="inf" id="msgInf"></div>
+   </div>
+   <div id="msgLst"></div>
+  </div>
+
+  <!-- ★ الإشعارات الجماعية لأولياء الأمور -->
+  <div id="v-not" class="vw">
+   <div class="ttl">📩 إشعارات أولياء الأمور</div>
+   <div class="cd">
+    <div class="bn" id="notBn"></div>
+    <label>⚠️ حد الغياب (تظهر أسماء من تجاوزه):</label>
+    <input type="number" id="nLim" min="1" max="60" style="margin:0 0 10px">
+    <button class="bt bo bs" onclick="notCalc()">🔄 تحديث القائمة</button>
+    <div class="inf" id="notInf"></div>
+   </div>
+   <div id="notLst"></div>
+   <div id="notBulk" style="display:none">
+    <div class="cd">
+     <div class="ttl">⚡ الإرسال الجماعي</div>
+     <div class="nt" style="margin-bottom:8px">واتساب لا يسمح برسالة واحدة لعدة أرقام — اختر أحد وضعين:<br><b>1️⃣ متتابع:</b> يفتح محادثة كل ولي أمر بالرسالة المخصصة لاسم ابنه — اضغط الزر بعد كل إرسال للانتقال للتالي.<br><b>2️⃣ مجموعة:</b> انسخ الأرقام وأنشئ مجموعة واتساب والصقها في الأعضاء — ثم أرسل الرسالة الموحدة.</div>
+     <button class="bt bg" onclick="notNext()">📤 إرسال للولي الحالي + التالي</button>
+     <div class="inf" id="notPos"></div>
+     <div class="rw">
+      <div style="flex:1"><button class="bt bo" onclick="cpyBulkNums()">📋 نسخ أرقام المجموعة</button></div>
+      <div style="flex:1"><button class="bt bl" onclick="openWaBulk()">📣 واتساب — رسالة موحدة</button></div>
+     </div>
+     <div class="nt" style="margin-top:8px">💡 الرسالة الفردية تستخدم قالب {اسم} {فصل} {مدرسة} {عدد} — والرسالة الموحدة تُعدَّل من ⚙️ الإعدادات.</div>
+    </div>
+   </div>
+  </div>
+
+  <div id="v-rec" class="vw">
+   <div class="ttl">📚 سجلات الحضور والغياب</div>
+   <div class="cd">
+    <div class="sg">
+     <button id="sgM" class="on" onclick="setRM('m')">🗓 شهري</button>
+     <button id="sgA" onclick="setRM('a')">📊 سنوي</button>
+     <button id="sgP" onclick="setRM('p')">٪ نسبة الحضور</button>
+    </div>
+    <div id="mW"><label>اختر الشهر:</label><select id="mSel" onchange="recs()"></select></div>
+    <label>🏛 فلتر الفصل:</label>
+    <select id="rCls" onchange="recs()"><option value="">كل الفصول</option></select>
+    <div class="inf" id="rInf"></div>
+    <button class="bt bl bs" onclick="expRec()">⬇ تصدير Excel</button>
+   </div>
+   <div id="recBx"></div>
+  </div>
+
+  <!-- ★ الميزانية: زر طباعة + إظهار/إخفاء الفصول -->
+  <div id="v-bdg" class="vw">
+   <div class="ttl">📈 ميزانية الحضور اليومي</div>
+   <div class="cd">
+    <div class="bn" id="bBn"></div>
+    <div class="rw">
+     <div style="flex:2"><label>📅 اختر تاريخاً:</label><input type="date" id="bDt" onchange="bdg()" style="margin:0"></div>
+     <div style="flex:1"><button class="bt bo" onclick="gb('bDt').value=todayKey();bdg()">اليوم</button></div>
+     <div style="flex:1"><button class="bt bo" onclick="yest()">أمس</button></div>
+    </div>
+    <div class="rw" style="margin-top:6px">
+     <div style="flex:1"><button class="bt bo bs" id="bTgl" onclick="tglBdg()" style="width:100%">🙈 إخفاء الفصول — الإجمالي فقط</button></div>
+     <div style="flex:1"><button class="bt bl bs" onclick="prBdg()" style="width:100%">🖨 طباعة التقرير</button></div>
+    </div>
+    <div id="bOv"></div>
+    <button class="bt bl bs" onclick="expBdg()">⬇ تصدير Excel</button>
+   </div>
+   <div id="bTbl"></div><div id="bCh"></div><div id="bPar"></div>
+  </div>
+
+  <!-- ★ الطلاب: الاسم/الصف/الفصل/الموبايل — بلا النوع -->
+  <div id="v-stu" class="vw">
+   <div class="ttl">🏺 بيانات الطلاب</div>
+   <div class="cd">
+    <label>📥 استيراد Excel</label>
+    <table class="tbl"><tr><th>اسم الطالب</th><th>الصف</th><th>الفصل</th><th>الموبايل</th></tr>
+    <tr><td>أحمد محمد</td><td>الأول</td><td>1</td><td>01123456789</td></tr>
+    <tr><td>سارة سمير</td><td>KG1</td><td>2</td><td>01234567890</td></tr></table>
+    <div class="nt">📌 الترجمة الذكية: الأول+1=<b>1/1</b> — KG1+1=<b>1/KG1</b> — أولى ع+3=<b>3/1ع</b><br>عمود الموبايل (أو واتس ولي الأمر) — الترتيب كما ورد في الإكسيل.</div>
+    <input type="file" id="xlF" accept=".xlsx,.xls">
+    <div class="inf" id="stInf"></div>
+    <div class="rw"><button class="bt bl bs" onclick="tmpl()">⬇ قالب Excel</button><button class="bt br bs" onclick="clrStu()">🗑 حذف الكل</button></div>
+   </div>
+   <div class="cd">
+    <label>➕ إضافة طالب يدوياً:</label>
+    <input id="adN" placeholder="اسم الطالب">
+    <div class="rw" style="margin:0 0 10px">
+     <div><label>الصف (الأول/KG1/أولى ع...)</label><input id="adG" placeholder="الأول" style="margin:0"></div>
+     <div><label>رقم الفصل</label><input id="adC" type="text" placeholder="1" style="margin:0"></div>
+    </div>
+    <input id="adP" placeholder="موبايل ولي الأمر 01xxxxxxxxx" style="direction:ltr;text-align:right">
+    <button class="bt bg" onclick="addStu()">إضافة</button>
+   </div>
+  </div>
+
+  <div id="v-his" class="vw">
+   <div class="ttl">📨 سجل التقارير والرسائل</div>
+   <div class="inf" id="hCnt"></div>
+   <div id="hLst"></div>
+   <button class="bt br bs" onclick="clrHis()">🗑 مسح السجل</button>
+  </div>
+
+  <div id="v-set" class="vw">
+   <div class="ttl">𓂀 إعدادات المدرسة</div>
+   <!-- ★ توضيح دورة الغياب والتسجيل الإجمالي في الإعدادات -->
+   <div class="cd">
+    <label style="font-size:14px">🔘 طريقة تسجيل الغياب — توضيح</label>
+    <div class="nt">📌 <b>دورة الضغط على زر «غياب» بجوار كل تلميذ:</b><br>• ضغطة <b>واحدة</b> = 🚫 غياب <b>بدون عذر</b><br>• ضغطتان متتاليتان = 📄 غياب <b>بعذر</b><br>• ثلاث ضغطات = ↩ إلغاء التحديد نهائياً<br>🎯 <b>تسجيل الغياب الإجمالي</b> (أيقونته في صفحة 📝 التسجيل — غير متاحة في ملفات المعلمين): اضغط «🎯 تسجيل غياب إجمالي»، اختر التلميذ/التلاميذ من القائمة المرتبة أبجدياً بالحرف، حدّد المدة «من يوم — إلى يوم» ونوع الغياب ثم «💾 حفظ وتصدير» — يُرحَّل الغياب إلى كل هذه الأيام: عند فتح أي يوم منهم تجد التلميذ مسجلاً له غياب، ويبقى اليوم مفتوحاً لتعديله وتسجيل بقية التلاميذ، حتى تضغط «💾 حفظ وتصدير» فيقفل اليوم.<br>📐 نافذة «تسجيل غياب إجمالي» بـ<b>حجم الشاشة</b> دائماً — لا تخرج عن الشاشة، والسحب يكون داخل قائمة التلاميذ فقط.<br>↩ زر <b>«عودة»</b> أعلى النافذة يُرجعك فوراً إلى نفس صفحة التسجيل التي كنت عليها.<br>✍️ بعد كل «💾 حفظ وتصدير» تُفرَّغ النافذة تلقائياً لتسجيل تلميذ آخر، ووقوف مؤشر الكتابة على خانة <b>🔍 اسم التلميذ</b> جاهزاً.</div>
+   </div>
+   <div class="cd">
+    <label style="font-size:14px">🗓 أيام العطلات الرسمية — تُستثنى من أيام الغياب</label>
+    <div class="rw" style="margin:0 0 8px">
+     <div style="flex:2"><input type="date" id="hDIn" style="margin:0"></div>
+     <div style="flex:1"><button class="bt bg" onclick="holAddUI()" style="margin:0">➕ إضافة عطلة</button></div>
+    </div>
+    <div class="nt">🎉 اليوم المسجَّل هنا يظهر بوسم «عطلة رسمية» في صفحة التسجيل — وهو والجمعة والسبت لا يُحسبون من أيام غياب أي تلميذ.<br>🧠 وفي «تسجيل الغياب الإجمالي» الحسبة ذكية تلقائياً: تُستبعد الجمعة والسبت والعطلات الرسمية دون أي خطوة إضافية ويظهر العدّ التفصيلي قبل الحفظ.<br>✏️ ويمكن تعليم العطلة مباشرة من صفحة 📝 التسجيل بزر «🎉 عطلة رسمية».</div>
+    <div id="hLstSet"></div>
+   </div>
+   <!-- ★ زر التثبيت الحقيقي — أيقونة التطبيق على الشاشة الرئيسية -->
+   <div class="cd" id="pinCard">
+    <label style="font-size:14px">📌 تثبيت التطبيق — أيقونة على الشاشة الرئيسية</label>
+    <button class="bt bg" onclick="pinApp()" style="margin:2px 0 0">📌 تثبيت الآن — إنشاء الأيقونة مباشرة</button>
+    <div class="inf" id="pinInf" style="margin:8px 0 0;text-align:center">📌 بيانات التطبيق وأيقونته مدمجة وجاهزة للتثبيت</div>
+   </div>
+   <div class="cd cOwner">
+    <label>🏫 اسم المدرسة</label><input id="sSch">
+    <label>👤 اسم المدير</label><input id="sPr">
+    <div class="rw" style="margin:0 0 10px">
+     <div><label>📅 بدء العام</label><input type="date" id="sS1" style="margin:0"></div>
+     <div><label>📅 نهاية العام</label><input type="date" id="sS2" style="margin:0"></div>
+    </div>
+    <label>📱 واتساب استلام تسجيلات المعلمين (01...)</label>
+    <input id="sWa" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right">
+    <label>⏰ وقت تنبيه الفصول المتأخرة</label>
+    <input type="time" id="sLt" style="margin:0">
+    <!-- ★ حد الغياب + رسالة الإشعار + الرسالة الجماعية -->
+    <label style="margin-top:10px">⚠️ ظهور زر 📱 إشعار ولي الأمر عند تجاوز (أيام غياب)</label>
+    <input type="number" id="sAbs" min="1" max="60" style="margin:0 0 10px">
+    <label>📩 رسالة الإشعار الفردي — المتغيرات: {اسم} {فصل} {مدرسة} {عدد} {تاريخ}</label>
+    <textarea id="sMsg" rows="5" placeholder="اتركه فارغاً للرسالة الافتراضية"></textarea>
+    <label>📣 الرسالة الجماعية الموحدة (للمجموعات — بلا أسماء):</label>
+    <textarea id="sBMsg" rows="3" placeholder="اتركه فارغاً للرسالة الافتراضية"></textarea>
+    <button class="bt bg" onclick="saveSet()">💾 حفظ الإعدادات</button>
+   </div>
+   <div class="cd" style="display:none" id="setCopyCard">
+    <label>🏫 اسم المدرسة</label><input id="sSch2">
+    <div class="rw" style="margin:0 0 10px">
+     <div><label>📅 بدء العام</label><input type="date" id="sS1b" style="margin:0"></div>
+     <div><label>📅 نهاية العام</label><input type="date" id="sS2b" style="margin:0"></div>
+    </div>
+    <label>📱 واتساب استلام تسجيلات المعلمين (01...)</label>
+    <input id="sWa2" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right">
+    <label>⏰ وقت تنبيه الفصول المتأخرة</label>
+    <input type="time" id="sLt2" style="margin:0">
+    <!-- ★ حد الغياب + رسالة الإشعار + الرسالة الجماعية (نسخة المدير) -->
+    <label style="margin-top:10px">⚠️ ظهور زر 📱 إشعار ولي الأمر عند تجاوز (أيام غياب)</label>
+    <input type="number" id="sAbs2" min="1" max="60" style="margin:0 0 10px">
+    <label>📩 رسالة الإشعار الفردي — المتغيرات: {اسم} {فصل} {مدرسة} {عدد} {تاريخ}</label>
+    <textarea id="sMsg2" rows="5" placeholder="اتركه فارغاً للرسالة الافتراضية"></textarea>
+    <label>📣 الرسالة الجماعية الموحدة (للمجموعات — بلا أسماء):</label>
+    <textarea id="sBMsg2" rows="3" placeholder="اتركه فارغاً للرسالة الافتراضية"></textarea>
+    <button class="bt bg" onclick="saveSet2()">💾 حفظ الإعدادات</button>
+   </div>
+   <!-- ★ بطاقة تغيير الباسورد في الإعدادات للجميع -->
+   <div class="cd" style="display:none" id="pwCopyCard">
+    <label style="font-size:14px" id="pwCardTtl">🔒 تغيير الباسورد — الدخول وفتح التعديل</label>
+    <div class="nt" id="pwCardHint" style="margin-bottom:8px"></div>
+    <input type="password" id="cp1" placeholder="الباسورد الحالي">
+    <input type="password" id="cp2" placeholder="الجديد (4 خانات فأكثر)">
+    <input type="password" id="cp3" placeholder="تأكيد الجديد">
+    <button class="bt bl" onclick="chgAdminPw()">🔑 تغيير الباسورد</button>
+   </div>
+   <!-- ★ توليد نسخ المعلمين للمشتري -->
+   <div class="cd" style="display:none" id="tgenCopyCard">
+    <label style="font-size:14px">👨‍🏫 توليد نسخ المعلمين — ZIP ملف لكل فصل</label>
+    <div class="nt" style="margin-bottom:8px">⚠️ اضبط أولاً «📱 واتساب استلام تسجيلات المعلمين» <b>برقمك أنت</b> في بطاقة الإعدادات أعلاه ثم احفظ — كل ملف معلم يُولَّد بطلاب فصله واسم مدرستك، ويرسل لك تسجيله على رقمك.</div>
+    <label>اختر الفصل (أو جميع الفصول):</label>
+    <select id="tCls"><option value="">🏛 جميع الفصول</option></select>
+    <button class="bt bg" onclick="genTeachers(this)">⚡ توليد نسخ المعلمين (ZIP)</button>
+    <div id="tRes"></div>
+   </div>
+   <div class="cd cOwner">
+    <label style="font-size:14px">🧹 إدارة مساحة التخزين</label>
+    <div class="inf" id="stoInf"></div>
+    <button class="bt bo bs" onclick="showStore()">📊 حساب المساحة</button>
+    <button class="bt br bs" onclick="freeSpace()">🗑 تفريغ (حذف الرسائل القديمة)</button>
+   </div>
+   <div class="cd">
+    <label style="font-size:14px">🗑 مسح البيانات (يتطلب الباسورد)</label>
+    <div class="nt" style="margin-bottom:8px">يمسح: الطلاب + سجلات الغياب + الرسائل. الإعدادات والباسورد يبقيان.</div>
+    <input type="password" id="wpPw" placeholder="اكتب الباسورد للتأكيد">
+    <button class="bt br" onclick="wipeData()">🗑 مسح البيانات الآن</button>
+   </div>
+   <div class="cd">
+    <label style="font-size:14px">💾 النسخ الاحتياطية</label>
+    <button class="bt bg" onclick="expBk()">⬇ تصدير نسخة احتياطية JSON</button>
+    <label style="margin-top:10px">⬆ استيراد نسخة احتياطية</label>
+    <input type="file" id="bkF" accept=".json">
+   </div>
+  </div>
+
+  <div id="v-own" class="vw cOwner">
+   <div class="ttl">🔑 صفحة المالك</div>
+   <div class="cd">
+    <label>📱 واتساب استلام تسجيلات المعلمين (01...)</label>
+    <div class="nt" style="margin-bottom:8px">يُدمج في ملفات المعلمين المولدة فقط (نسخ البيع تولد بدون رقم — المشتري يضبطه بإعدادات نسخته).</div>
+    <input id="oWa" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right">
+    <button class="bt bl bs" onclick="saveOWa()">💾 حفظ الرقم</button>
+    <div class="inf" id="oWaInf"></div>
+   </div>
+   <div class="cd">
+    <label style="font-size:14px">👨‍🏫 توليد نسخ المعلمين — ZIP ملف لكل فصل</label>
+    <label>اختر الفصل (أو جميع الفصول):</label>
+    <select id="tClsO"><option value="">🏛 جميع الفصول</option></select>
+    <button class="bt bg" onclick="genTeachers(this)">⚡ توليد نسخ المعلمين (ZIP)</button>
+    <div id="tResO"></div>
+   </div>
+   <div class="cd">
+    <label>🏫 اسم المدرسة المشترية</label><input id="oSch" placeholder="مدرسة ...">
+    <label>⏳ مدة الترخيص</label>
+    <select id="oTy"><option value="day">يوم واحد</option><option value="year" selected>عام كامل</option><option value="life">مدى الحياة</option></select>
+    <button class="bt bg" onclick="genSale(this)">⚡ توليد نسخة للبيع + كود 5 خانات</button>
+    <div id="oRes"></div>
+   </div>
+   <div class="cd">
+    <label style="font-size:14px">📜 النسخ المولدة</label>
+    <div id="licL"></div>
+    <button class="bt br bs" onclick="clrLic()">🗑 مسح</button>
+   </div>
+   <div class="cd">
+    <label style="font-size:14px">🗝 تغيير باسورد المالك</label>
+    <input type="password" id="oP1" placeholder="الحالي">
+    <input type="password" id="oP2" placeholder="الجديد (4 خانات فأكثر)">
+    <button class="bt bl" onclick="chPW()">تحديث</button>
+   </div>
+  </div>
+
+ </div>
+ <div class="nv" id="nv"></div>
+</div>
+
+<!-- ★ نافذة تسجيل الغياب الإجمالي — للبرنامج فقط — بحجم الشاشة مع أيقونة عودة لصفحة التسجيل -->
+<div id="blkM" class="editModal" style="display:none">
+ <div class="pwc">
+  <div class="blkTop">
+   <b class="blkTi">🎯 تسجيل غياب إجمالي</b>
+   <button class="bt bo bs" style="margin:0" onclick="blkBack()">↩ عودة</button>
+  </div>
+  <div class="s">اختيار التلاميذ بالحرف — وتسجيلهم غياباً لكل الأيام من — إلى</div>
+  <label>🔍 بحث عن تلميذ بالاسم:</label>
+  <input id="blkQ" placeholder="اكتب حرفاً من الاسم..." oninput="blkQry()">
+  <div class="rw" style="margin:0 0 6px">
+   <button class="bt bo bs" style="margin:0" onclick="blkAll(true)">☑ تحديد الكل الظاهر</button>
+   <button class="bt bo bs" style="margin:0" onclick="blkAll(false)">☐ إلغاء التحديد</button>
+  </div>
+  <div id="blkLst" class="blkLst"></div>
+  <div class="rw" style="margin-top:0">
+   <div><label>📅 من يوم</label><input type="date" id="blkD1" style="margin:0" onchange="blkCount()"></div>
+   <div><label>📅 إلى يوم</label><input type="date" id="blkD2" style="margin:0" onchange="blkCount()"></div>
+  </div>
+  <label style="margin-top:4px">📄 نوع الغياب المسجَّل لهذه الأيام:</label>
+  <select id="blkTy" style="margin-bottom:5px">
+   <option value="g">🚫 غياب بدون عذر</option>
+   <option value="j">📄 غياب بعذر</option>
+  </select>
+  <div class="inf" id="blkCnt" style="margin:6px 0 4px;text-align:center">🧠 الحسبة الذكية: تُستبعد تلقائياً أيام الجمعة والسبت والعطلات الرسمية — حدّد المدة ليظهر العدّ</div>
+  <button class="bt bg" onclick="blkSave()">💾 حفظ وتصدير التسجيل الإجمالي</button>
+  <div class="inf" id="blkRes" style="margin:6px 0 0;text-align:center"></div>
+ </div>
+</div>
+<!-- ★ نافذة التثبيت — أسرع بديل عندما يمنع المتصفح الإنشاء المباشر من ملف محلي -->
+<div id="pinM" class="editModal" style="display:none">
+ <div class="pwc" style="max-width:360px">
+  <div class="ankh">📌</div><h2 style="font-size:20px">إنشاء أيقونة التطبيق</h2>
+  <div class="s" id="pinMsg"></div>
+  <button class="bt bg" onclick="pinClose()">فهمت — شكراً</button>
+ </div>
+</div>
+<div id="tst"></div>
+
+<script>
+var PRISTINE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+var EMBED=window.EMBED||null;
+var isCopy=!!EMBED;
+var isTeacher=isCopy&&EMBED.mode==='teacher';
+var NS=isCopy?('kgc_'+EMBED.id+'_'):'kgmain_';
+
+function gb(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function tst(m){var t=gb('tst');t.textContent=m;t.className='sh';setTimeout(function(){t.className=''},3600)}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function fd(s){return pd(s).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function wknd(s){var g=pd(s).getDay();return g===5||g===6}
+// ═══ ★ العطلات الرسمية — أيام تُستثنى من أيام الغياب مع الجمعة والسبت ═══
+function isHol(s){return HOL.indexOf(s)>-1}
+function skipDay(s){return wknd(s)||isHol(s)}
+function hSave(){try{wrLS('hols',HOL)}catch(e){}}
+function holAdd(s){if(!s||HOL.indexOf(s)>-1)return false;HOL.push(s);HOL.sort();hSave();return true}
+function holDel(s){var i=HOL.indexOf(s);if(i<0)return false;HOL.splice(i,1);hSave();return true}
+function nAbs(a){return (a||[]).map(function(x){return typeof x==='string'?{n:x,c:'g'}:{n:x.n,c:(x.c==='j')?'j':'g'}})}
+function f1(n){return (Math.round(n*10)/10).toFixed(1)}
+function pc(p){return p>=90?'pg':p>=75?'pm':'pb'}
+function gend(v){var s=String(v||'').trim();if(!s)return'';var c=s[0];if(c==='ذ')return'm';if(c==='ا'||c==='أ'||c==='إ')return'f';return''}
+function gmk(g){return g==='m'?' <span class="gmk m">♂</span>':g==='f'?' <span class="gmk f">♀</span>':''}
+function grk(g){return g==='m'?0:g==='f'?1:2}
+function hash5(s){var x=5381;for(var i=0;i<s.length;i++)x=(((x<<5)+x)+s.charCodeAt(i))>>>0;return x.toString(36)}
+function rcode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function rid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)}
+function waNum(n){var d=String(n||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.indexOf('20')===0)return d;if(d.indexOf('0')===0)return '20'+d.slice(1);return d}
+function openWa(n,m){var u='https://wa.me/'+waNum(n)+'?text='+encodeURIComponent(m);var w=window.open(u,'_blank');if(!w)location.href=u}
+function stuPack(l){return (l||[]).map(function(s){
+ return [s.name||'',s.className||'',s.gender||'',s.parent||'',(s.order==null?'':s.order)].join('\u0001')}).join('\u0002')}
+function stuUnpack(s){if(!s)return[];var o=[];
+ s.split('\u0002').forEach(function(ln){if(!ln)return;var p=ln.split('\u0001');
+  o.push({name:p[0]||'',className:p[1]||'',gender:p[2]||'',parent:p[3]||'',order:p[4]===''||p[4]==null?0:+p[4]||0})});return o}
+function attPack(l){return (l||[]).map(function(r){
+ var ab=(r.absent||[]).map(function(x){return x.n+':'+(x.c==='j'?'j':'g')}).join(',');
+ return [r.date||'',r.className||'',r.teacher||'',r.savedTs||0,r.savedAt||'',r.via||'',ab,(r.pre?'pre':'')].join('\u0001')}).join('\u0002')}
+function attUnpack(s){if(!s)return[];var o=[];
+ s.split('\u0002').forEach(function(ln){if(!ln)return;var p=ln.split('\u0001');var ab=[];
+  if(p[6])p[6].split(',').forEach(function(sg){var i=sg.lastIndexOf(':');
+   if(i>0)ab.push({n:sg.slice(0,i),c:sg.slice(i+1)==='j'?'j':'g'})});
+  o.push({date:p[0]||'',className:p[1]||'',teacher:p[2]||'',savedTs:+p[3]||0,savedAt:p[4]||'',via:p[5]||'',absent:ab,pre:p[7]==='pre'?1:0})});return o}
+function readLS(k){try{var v=localStorage.getItem(NS+k);return v?JSON.parse(v):null}catch(e){return null}}
+function wrLS(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true}catch(e){return false}}
+// ═══ الحفظ المدمج — ★ لا يُحذف أي سجل غياب أبداً: الاحتفاظ السنوي الكامل دون فقد ═══
+function Ss(k,v){
+ var str=(k==='students')?stuPack(v):(k==='att')?attPack(v):JSON.stringify(v);
+ try{localStorage.setItem(NS+k,str);return true}catch(e){}
+ try{
+  var myPrefix='kgc_'+(EMBED?EMBED.id:'')+'_';
+  var freed=0;
+  Object.keys(localStorage).forEach(function(kk){
+   if(kk.indexOf('kgc_')===0&&(isCopy?kk.indexOf(myPrefix)!==0:true)){
+    freed+=(localStorage.getItem(kk)||'').length;
+    localStorage.removeItem(kk)}});
+  if(freed>0){
+   try{localStorage.setItem(NS+k,str);
+    tst('🧹 نُظّفت بقايا نسخ قديمة تلقائياً ('+(freed/1024).toFixed(0)+'KB) — حفظ سليم');
+    return true}catch(e2){}}
+ }catch(eF){}
+ try{localStorage.removeItem(NS+'msgs')}catch(e1){}
+ try{localStorage.setItem(NS+k,str);
+  tst('⚠️ حُذف سجل الرسائل مؤقتاً لتحرير المساحة — سجلات الغياب محفوظة كاملة سنوياً');return true}catch(e2){}
+ try{localStorage.removeItem(NS+'marks')}catch(e3){}
+ try{localStorage.setItem(NS+k,str);return true}catch(e4){}
+ window['live_'+k]=v;snapshot();
+ tst('⚠️ التخزين ممتلئ — بياناتك بالذاكرة سليمة، صدّر نسخة احتياطية');
+ return true}
+function snapshot(){try{
+ var w=readLS('snapW')||'1';var nx=(w==='1')?'2':'1';
+ localStorage.setItem(NS+'snap'+nx,Date.now()+'\u0003'+stuPack(students)+'\u0003'+attPack(att));
+ localStorage.setItem(NS+'snapW','"'+nx+'"')}catch(e){}}
+function loadSnap(){try{
+ var best=null,bt=0;
+ [localStorage.getItem(NS+'snap1'),localStorage.getItem(NS+'snap2')].forEach(function(x){
+  if(!x)return;var i=x.indexOf('\u0003');var ts=+x.slice(0,i);
+  if(ts>bt){bt=ts;best=x.slice(i+1)}});
+ if(!best)return null;var j=best.indexOf('\u0003');
+ return{students:stuUnpack(best.slice(0,j)),att:attUnpack(best.slice(j+1))}}catch(e){return null}}
+
+// ★ نسخة بيع سبق تفعيلها → تفتح على شاشة الباسورد مباشرة بدل شاشة الكود
+(function bootUI(){
+ if(!isCopy)return;
+ var _s=(isTeacher||EMBED.act)?'login':'act';
+ if(_s==='act'){
+  try{var _c=readLS('cfg');
+   if(_c&&(_c._act==='1'||_c.adminPass))_s='login'}catch(x){}}
+ try{
+  document.documentElement.setAttribute('data-copy','1');
+  if(isTeacher)document.documentElement.setAttribute('data-role','teacher');
+  document.documentElement.setAttribute('data-s',_s);
+ }catch(e){
+  try{document.documentElement.setAttribute('data-copy','1');
+   document.documentElement.setAttribute('data-s',_s)}catch(e2){}
+ }})();
+
+var CFG,students,att,msgs,marks={d:'',a:{}},lics=[],curCls='',recD=todayKey(),rm='m',editCopy=null,HOL=[];
+
+if(isCopy){
+ CFG=Object.assign({school:EMBED.school||'',principal:EMBED.principal||'',ys:EMBED.ys||'2026-09-01',ye:EMBED.ye||'2027-05-31',
+  adminPass:(EMBED.act?(EMBED.adminPass||'1234'):'1234'),waRecv:EMBED.wa||'',late:'09:00',srt:'excel'},readLS('cfg')||{});
+ var rawS=null,rawA=null;
+ try{rawS=localStorage.getItem(NS+'students')}catch(e){}
+ try{rawA=localStorage.getItem(NS+'att')}catch(e){}
+ students=rawS?(rawS.charAt(0)==='['?JSON.parse(rawS):stuUnpack(rawS)):(EMBED.students||[]).map(function(s,i){var o=Object.assign({},s);if(o.order==null)o.order=i;return o});
+ att=rawA?(rawA.charAt(0)==='['?JSON.parse(rawA):attUnpack(rawA)):(EMBED.att||[]);
+}else{
+ CFG=Object.assign({school:'',principal:'',ys:'2026-09-01',ye:'2027-05-31',pw:'owner123',waRecv:'',late:'09:00',srt:'excel'},readLS('cfg')||{});
+ if(CFG._pw!=='v1'){CFG.pw='owner123';CFG._pw='v1';wrLS('cfg',CFG)}
+ var rawS=null,rawA=null;
+ try{rawS=localStorage.getItem(NS+'students')}catch(e){}
+ try{rawA=localStorage.getItem(NS+'att')}catch(e){}
+ students=rawS?(rawS.charAt(0)==='['?JSON.parse(rawS):stuUnpack(rawS)):[];
+ att=rawA?(rawA.charAt(0)==='['?JSON.parse(rawA):attUnpack(rawA)):[];
+ if(!students.length&&!att.length){
+  var sn=loadSnap();
+  if(sn&&(sn.students.length||sn.att.length)){
+   students=sn.students;att=sn.att;
+   try{localStorage.setItem(NS+'students',stuPack(students));localStorage.setItem(NS+'att',attPack(att))}catch(e){}
+   setTimeout(function(){tst('♻️ استُرجعت بياناتك من النسخة الاحتياطية التلقائية ✓')},1200)}}
+ msgs=readLS('msgs')||[];
+ lics=readLS('lics')||[];
+ att.forEach(function(r){r.absent=nAbs(r.absent)});
+}
+att.forEach(function(r){r.absent=nAbs(r.absent)});
+msgs=readLS('msgs')||[];
+lics=isCopy?(readLS('lics')||[]):lics;
+// ★ العطلات الرسمية: مدمجة في نسخ المعلمين (من إعدادات المالك) + المضافة محلياً على الجهاز
+HOL=(isCopy&&EMBED.hols)?EMBED.hols.slice():[];
+var _rawH=readLS('hols');
+if(_rawH&&_rawH.length)HOL=HOL.concat(_rawH.filter(function(s){return HOL.indexOf(s)<0})).sort();
+if(!marks.d)marks={d:todayKey(),a:{}};
+if(msgs.length>100)msgs.length=100;
+
+if(isCopy&&!isTeacher){
+ try{gb('setCopyCard').style.display='block';
+  gb('tgenCopyCard').style.display='block'}catch(e){}}
+// ★ بطاقة تغيير الباسورد في الإعدادات للجميع — بلا حاجة لصفحة المالك
+try{gb('pwCopyCard').style.display='block';
+ var _pt=gb('pwCardTtl'),_ph=gb('pwCardHint');
+ if(isCopy){if(_pt)_pt.textContent='🔒 تغيير باسورد المدير — الدخول وفتح التعديل';
+  if(_ph)_ph.innerHTML='باسورد المدير الذي عيّنته عند التفعيل — يُستخدم للدخول ولفتح أي تسجيل قديم للتعديل.'}
+ else{if(_pt)_pt.textContent='🔒 تغيير باسورد المالك — الدخول وفتح التعديل';
+  if(_ph)_ph.innerHTML='هذا هو باسورد المالك نفسه (<b>owner123</b> افتراضياً) — يُستخدم للدخول ولفتح التعديل — تغييره هنا يغنيك عن صفحة المالك.'}}catch(e){}
+
+// ═══ التفعيل والدخول ═══
+function actV(){
+ var v=gb('aCd').value.trim().toUpperCase();
+ if(v.length!==5||hash5(v)!==EMBED.codeHash){alert('❌ الكود خاطئ — تأكد من الـ5 خانات');return}
+ gb('aS2').style.display='block';gb('aP1').focus()}
+function actS(){
+ var p1=gb('aP1').value,p2=gb('aP2').value;
+ if(p1.length<4){alert('الباسورد 4 خانات فأكثر');return}
+ if(p1!==p2){alert('❌ التأكيد غير مطابق');return}
+ CFG.adminPass=p1;CFG._act='1';Ss('cfg',CFG);
+ document.documentElement.setAttribute('data-s','login');
+ var s=gb('lgSch');if(s)s.textContent=CFG.school;
+ tst('✅ تم التفعيل — «دخول المدير» الآن. حفظ تلقائي دائم ✓')}
+function copyAdminLogin(){
+ var expired=(EMBED.type!=='life'&&todayKey()>EMBED.exp);
+ if(expired){alert('⛔ انتهت صلاحية ترخيص هذه النسخة');return}
+ var ap=CFG.adminPass||'1234';
+ if(gb('lgPw').value!==ap){alert('❌ باسورد خاطئ');return}
+ startApp('👑 المدير',['main','imp','msg','not','rec','bdg','stu','his','set'])}
+// ★ استعادة الباسورد المنسي عبر كود التفعيل
+function forgotPw(){
+ if(!isCopy)return;
+ if(!confirm('إعادة تعيين باسورد المدير عبر كود التفعيل؟'))return;
+ document.documentElement.setAttribute('data-s','act');
+ var s2=gb('aS2');if(s2)s2.style.display='none';
+ var cd=gb('aCd');if(cd){cd.value='';cd.focus()}}
+function tGo(){
+ var n=gb('tNm').value.trim();if(!n){alert('اكتب اسمك أولاً');return}
+ if(isTeacher&&!EMBED.students.length){alert('⚠️ لا يوجد طلاب في هذا الملف');return}
+ startApp('👨‍🏫 '+n+' — 🏛 '+(isTeacher?EMBED.tClass:''),['main'])}
+function ownerLogin(){
+ var v=gb('pwIn').value;
+ if(v==='EMAD-2026'){var np=prompt('🔓 كود الاسترداد صحيح — باسورد المالك الجديد:','');
+  if(np&&np.length>=4){CFG.pw=np;wrLS('cfg',CFG);alert('✅ عُيّن — سجل الدخول به')}return}
+ if(v!==CFG.pw){alert('❌ باسورد خاطئ');return}
+ startApp('👑 '+(CFG.principal||'المالك'),['main','imp','msg','not','rec','bdg','stu','his','set','own'])}
+function adminPwOK(){
+ var ap=CFG.adminPass;
+ if(isCopy&&!ap)ap=EMBED.adminPass||'1234';
+ return ap}
+function startApp(who,tabs){
+ try{document.documentElement.setAttribute('data-s','app')}catch(e){}
+ window._who=who;
+ window._isMgr=(tabs.length>1);
+ gb('pwScr').style.display='none';gb('scrAct').style.display='none';
+ gb('scrLgC').style.display='none';gb('scrTch').style.display='none';
+ gb('app').style.display='flex';
+ hdr();nav(tabs);go(tabs[0],document.querySelector('.nv button'))}
+function out(){sessionStorage.removeItem('kgin');location.reload()}
+function hdr(){
+ gb('hSch').textContent=CFG.school?'☥ '+CFG.school+' ☥':'☥ تسجيل الغياب ☥';
+ gb('hSub').textContent='عماد صموئيل — العام '+pd(CFG.ys).getFullYear()+'/'+pd(CFG.ye).getFullYear()+(window._who?' — '+window._who:'');
+ gb('hDt').textContent='📅 '+fd(todayKey())}
+// ★ جدول التبويبات مع تبويب «💬 الرسائل» الجديد
+function nav(tabs){
+ var T={main:['📝','تسجيل'],imp:['📥','استيراد'],msg:['💬','الرسائل'],not:['📩','إشعارات'],rec:['📚','سجلات'],bdg:['📈','ميزانية'],stu:['🏺','طلاب'],his:['📨','رسائل'],set:['⚙️','إعدادات'],own:['🔑','مالك']};
+ var nv=gb('nv');nv.innerHTML='';
+ tabs.forEach(function(id){var b=document.createElement('button');
+  b.innerHTML='<span class="ic">'+T[id][0]+'</span>'+T[id][1];
+  b.onclick=(function(i2,b2){return function(){go(i2,b2)}})(id,b);nv.appendChild(b)})}
+function go(id,btn){
+ document.querySelectorAll('.vw').forEach(function(v){v.classList.remove('on')});
+ gb('v-'+id).classList.add('on');
+ document.querySelectorAll('.nv button').forEach(function(b){b.classList.remove('on')});
+ if(btn)btn.classList.add('on');window.scrollTo(0,0);
+ if(id==='main')drawMain();
+ if(id==='imp')mon();
+ if(id==='msg')drawMsgs();
+ if(id==='not')notInit();
+ if(id==='rec')recInit();
+ if(id==='bdg'){gb('bDt').value=todayKey();bdg()}
+ if(id==='his')drawHis();
+if(id==='set'){fillSet();holDrawSet();var _hd=gb('hDIn');if(_hd&&!_hd.value)_hd.value=todayKey()}
+ if(id==='own'){fillTSel('tClsO');licDraw();owDraw();gb('oWa').value=CFG.waRecv||''}}
+function mergeEmbedStudents(){
+ if(!isTeacher||!EMBED.students)return;
+ var sm={};students.forEach(function(s){sm[s.name+'|'+s.className]=s});
+ EMBED.students.forEach(function(s){if(!sm[s.name+'|'+s.className])sm[s.name+'|'+s.className]=s});
+ var m=[];for(var k in sm)m.push(sm[k]);students=m}
+
+// ═══ الترجمة الذكية ═══
+function smartGrade(g){
+ var s=String(g||'').trim();
+ if(!s)return'';
+ if(/^\d+$/.test(s))return s;
+ var n=s.replace(/\s+/g,' ').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+ var ORD={'اول':'1','اولي':'1','اوله':'1','ثاني':'2','ثانيه':'2','ثانويه':'2',
+  'ثالث':'3','ثالثه':'3','رابع':'4','رابعه':'4','خامس':'5','خامسه':'5','سادس':'6','سادسه':'6'};
+ var outp=[];
+ n.split(' ').forEach(function(t){
+  var b=t.replace(/^ال/,'');
+  if(ORD[b]!==undefined)outp.push(ORD[b]);
+  else if(ORD[t]!==undefined)outp.push(ORD[t]);
+  else outp.push(t)});
+ return outp.join('')}
+function buildCls(grade,cls){
+ var g=smartGrade(grade),c=String(cls||'').trim();
+ if(!c)return g;if(!g)return c;return c+'/'+g}
+function classes(){var seen={},o=[];students.forEach(function(s){if(!seen[s.className]){seen[s.className]=1;o.push(s.className)}});
+ return o.sort(function(a,b){return String(a).localeCompare(String(b),'ar',{numeric:true})})}
+// ★ الترتيب: كما ورد في الإكسيل فقط (أُلغي الأبجدي)
+function srtL(l){var a=l.slice();
+ a.sort(function(x,y){return (x.order||0)-(y.order||0)});
+ return a}
+function setSrt(v){CFG.srt='excel';Ss('cfg',CFG);drawMain();if(gb('v-rec').classList.contains('on'))recs()}
+// ═══ ★ إشعار ولي الأمر عند تجاوز حد الغياب ═══
+var DEF_ABS_MSG='𓂀 *تنبيه غياب* 𓂀\n━━━━━━━━━\nالسيد ولي أمر الطالب/ *{اسم}*\n🏫 المدرسة: {مدرسة}\n🏫 الفصل: {فصل}\n⚠️ نفيدكم بأن عدد أيام غياب ابنكم تجاوز *{عدد}* يوماً حتى {تاريخ}.\nنرجو التكرم بالمتابعة،،،\nإدارة المدرسة 🌹';
+function absLim(){var n=parseInt(CFG.absAlert,10);return (isNaN(n)||n<1)?10:n}
+function absMsgFor(s,c,tot){
+ var tpl=(CFG.absMsg&&String(CFG.absMsg).trim())?CFG.absMsg:DEF_ABS_MSG;
+ return String(tpl).replace(/\{اسم\}/g,s.name||'').replace(/\{فصل\}/g,c||'')
+  .replace(/\{مدرسة\}/g,CFG.school||'').replace(/\{عدد\}/g,String(tot))
+  .replace(/\{تاريخ\}/g,fd(todayKey()))}
+function warnParent(gi){
+ var s=students[gi];if(!s)return;
+ if(!s.parent){alert('⚠️ لا يوجد رقم موبايل لولي أمر الطالب: '+s.name);return}
+ var tot=totalAbs(s.name,s.className),m=absMsgFor(s,s.className,tot);
+ msgs.unshift({d:new Date().toLocaleString('ar-EG'),c:s.className,m:m});
+ if(msgs.length>100)msgs.length=100;
+ Ss('msgs',msgs);drawHis();
+ openWa(s.parent,m)}
+// ═══ ★ الإشعارات الجماعية لأولياء الأمور ═══
+var notList=[],notIdx=0;
+var DEF_BULK_MSG='𓂀 *تنبيه جماعي* 𓂀\n━━━━━━━━━\nالسادة أولياء الأمور الكرام\n🏫 مدرسة {مدرسة}\nتحية طيبة،،،\n⚠️ نفيدكم بأننا نرصد غياباً متكرراً لبعض الطلاب تجاوز {حد} يوماً حتى {تاريخ}.\nنرجو التكرم بمتابعة أبنائكم للحفاظ على مستواهم الدراسي.\nمع خالص الشكر،،،\nإدارة المدرسة 🌹';
+function bulkMsgFor(lim){
+ var tpl=(CFG.bulkMsg&&String(CFG.bulkMsg).trim())?CFG.bulkMsg:DEF_BULK_MSG;
+ return String(tpl).replace(/\{مدرسة\}/g,CFG.school||'').replace(/\{حد\}/g,String(lim))
+  .replace(/\{تاريخ\}/g,fd(todayKey()))}
+function notInit(){gb('nLim').value=CFG.absAlert||10;notCalc()}
+function notCalc(){
+ var lim=+gb('nLim').value||10;
+ CFG.absAlert=lim;Ss('cfg',CFG);
+ notList=[];notIdx=0;
+ students.forEach(function(s){var tot=totalAbs(s.name,s.className);
+  if(tot>lim)notList.push({s:s,tot:tot})});
+ notList.sort(function(a,b){return b.tot-a.tot});
+ gb('notBn').innerHTML='⚠️ حد الغياب: <b>'+lim+'</b> يوم';
+ var nNum=notList.filter(function(x){return x.s.parent}).length;
+ gb('notInf').innerHTML='عدد الطلاب المتجاوزين: <b>'+notList.length+'</b> — منهم <b style="color:var(--grn)">'+nNum+'</b> برقم موبايل';
+ var h='';
+ notList.forEach(function(x,i){
+  var m=x.s.parent?'<button class="waB" onclick="notOne('+i+')">📱 إرسال فردي</button>':'<span class="noWa">⚠️ بلا رقم</span>';
+  h+='<div class="stu"><span class="sn">'+esc(x.s.name)+' <small style="color:#8a7440">('+esc(x.s.className)+')</small> <span class="bdg">'+x.tot+' يوم</span></span>'+m+'</div>'});
+ gb('notLst').innerHTML=h||'<div class="em">✅ لا يوجد طلاب تجاوزوا '+lim+' أيام غياب</div>';
+ gb('notBulk').style.display=notList.length?'block':'none';
+ gb('notPos').innerHTML='';
+ if(window._who)drawMain()}
+function notOne(i){
+ var x=notList[i];if(!x||!x.s.parent){alert('لا يوجد رقم لهذا الطالب');return}
+ var m=absMsgFor(x.s,x.s.className,x.tot);
+ msgs.unshift({d:new Date().toLocaleString('ar-EG'),c:x.s.className,m:m});
+ if(msgs.length>100)msgs.length=100;
+ Ss('msgs',msgs);
+ openWa(x.s.parent,m)}
+function notNext(){
+ if(!notList.length){alert('حدّث القائمة أولاً');return}
+ var withNum=notList.filter(function(x){return x.s.parent});
+ if(!withNum.length){alert('لا يوجد أرقام موبايل في القائمة');return}
+ if(notIdx>=withNum.length){
+  tst('✅ اكتمل الإرسال لكل أولياء الأمور ('+withNum.length+')');
+  gb('notPos').innerHTML='✅ <b>اكتمل الإرسال</b> — تم فتح '+withNum.length+' محادثة';
+  return}
+ var x=withNum[notIdx];
+ notOne(notList.indexOf(x));
+ notIdx++;
+ gb('notPos').innerHTML='📤 <b>'+notIdx+'</b> من '+withNum.length+' — التالي: <b>'+esc(withNum[notIdx]?withNum[notIdx].s.name:'— اكتمل')+'</b>';
+ if(notIdx<withNum.length)
+  tst('أرسل ثم اضغط الزر مرة أخرى للولي التالي: '+withNum[notIdx].s.name)}
+function cpyBulkNums(){
+ var nums=notList.filter(function(x){return x.s.parent}).map(function(x){return x.s.parent});
+ if(!nums.length){alert('لا توجد أرقام');return}
+ var txt=nums.join(',');
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){
+  tst('📋 نُسخت '+nums.length+' أرقام — أنشئ مجموعة واتساب والصقها')})
+ .catch(function(){
+  alert('انسخ الأرقام يدوياً:\n'+txt)})}
+// ★ الرسالة الموحدة: تُنسخ وتفتح واتساب فعلياً لاختيار مجموعة أولياء الأمور
+function openWaBulk(){
+ if(!notList.length){alert('حدّث القائمة أولاً');return}
+ var m=bulkMsgFor(+gb('nLim').value||CFG.absAlert||10);
+ try{if(navigator.clipboard)navigator.clipboard.writeText(m)}catch(e){}
+ var u='whatsapp://send?text='+encodeURIComponent(m),opened=false;
+ try{opened=!!window.open(u,'_blank')}catch(e){}
+ if(!opened){try{location.href=u;opened=true}catch(e){}}
+ tst(opened?'📱 فُتح واتساب — اختر مجموعة أولياء الأمور والصق الرسالة':'📋 الرسالة في الحافظة — الصقها في المجموعة')}
+function allSrt(f){var cf=f||'';var list=students.filter(function(s){return !cf||s.className===cf});
+ var cls=[];list.forEach(function(s){if(cls.indexOf(s.className)<0)cls.push(s.className)});
+ cls.sort(function(a,b){return String(a).localeCompare(String(b),'ar',{numeric:true})});
+ var o=[];cls.forEach(function(c){o=o.concat(srtL(list.filter(function(s){return s.className===c})))});return o}
+function totalAbs(n,c){return att.filter(function(a){return !skipDay(a.date)&&a.className===c&&a.absent.some(function(x){return x.n===n})}).length}
+function absJ(n,c){return att.filter(function(a){return !skipDay(a.date)&&a.className===c&&a.absent.some(function(x){return x.n===n&&x.c==='j'})}).length}
+function absMon(n,c,mk){return att.filter(function(a){return !skipDay(a.date)&&a.date.indexOf(mk)===0&&a.className===c&&a.absent.some(function(x){return x.n===n})}).length}
+function absOn(n,c,dk){var r=att.find(function(a){return a.date===dk&&a.className===c});if(!r)return null;
+ var x=r.absent.find(function(y){return y.n===n});return x?x.c:null}
+// ★ أيام الاستلام الفعلية — أساس الإحصائيات الصحيحة (الفصل غير المرسل لا يُحسب حضوراً)
+function regDaysMon(c,mk){return att.filter(function(a){return !skipDay(a.date)&&a.className===c&&a.date.indexOf(mk)===0}).length}
+function regDaysCls(c){return att.filter(function(a){return !skipDay(a.date)&&a.className===c}).length}
+function regMap(){var m={};att.forEach(function(a){if(a.className&&a.date)(m[a.className]=m[a.className]||{})[a.date]=1});return m}
+function schDays(a,b){var c=0,d=new Date(a);while(d<=b){var dk2=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(d.getDay()!==5&&d.getDay()!==6&&!isHol(dk2))c++;d.setDate(d.getDate()+1);if(c>1200)break}return c}
+function yDays(){return schDays(pd(CFG.ys),pd(CFG.ye))}
+function mDays(mk){var p=mk.split('-'),y=+p[0],m=+p[1];
+ var a=pd(CFG.ys),b=pd(CFG.ye),t=pd(todayKey());
+ var ms=new Date(y,m-1,1),me=new Date(y,m-1,new Date(y,m,0).getDate());
+ if(ms>a)a=ms;if(me<b)b=me;if(b>t&&me>=t)b=t;return a>b?0:schDays(a,b)}
+function months(){var o=[],d=pd(CFG.ys),e=pd(CFG.ye);
+ while(d<=e&&o.length<24){o.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));d=new Date(d.getFullYear(),d.getMonth()+1,1)}return o}
+function mName(mk){var MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ var p=mk.split('-');return MN[+p[1]-1]+' '+p[0]}
+function mDaysLst(mk,upto){var p=mk.split('-'),y=+p[0],m=+p[1],dim=new Date(y,m,0).getDate(),o=[];
+ for(var d=1;d<=dim;d++){var dk=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  if(wknd(dk)||isHol(dk))continue;if(pd(dk)<pd(CFG.ys)||pd(dk)>pd(CFG.ye))continue;
+  if(upto&&pd(dk)>pd(todayKey()))continue;o.push(dk)}return o}
+
+// ═══ ZIP ═══
+var _C=null;
+function crc32(b){if(!_C){_C=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);_C[n]=c>>>0}}
+ var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=_C[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zip(fls){var en=new TextEncoder(),ch=[],ce=[],of=0,now=new Date();
+ var dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
+ var dd=((((now.getFullYear()-1980)&0x7F)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+ fls.forEach(function(f){var nm=en.encode(f.n),d=f.d,cr=crc32(d);
+  var h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+  h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,cr,true);h.setUint32(18,d.length,true);
+  h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+  ch.push(new Uint8Array(h.buffer),nm,d);
+  var c2=new DataView(new ArrayBuffer(46));
+  c2.setUint32(0,0x02014b50,true);c2.setUint16(4,20,true);c2.setUint16(6,20,true);c2.setUint16(8,0x0800,true);
+  c2.setUint16(10,0,true);c2.setUint16(12,dt,true);c2.setUint16(14,dd,true);c2.setUint32(16,cr,true);
+  c2.setUint32(20,d.length,true);c2.setUint32(24,d.length,true);c2.setUint16(28,nm.length,true);
+  c2.setUint16(30,0,true);c2.setUint16(32,0,true);c2.setUint16(34,0,true);c2.setUint16(36,0,true);
+  c2.setUint32(38,0,true);c2.setUint32(42,of,true);
+  ce.push(new Uint8Array(c2.buffer),nm);of+=30+nm.length+d.length});
+ var cs=0;ce.forEach(function(c){cs+=c.length});
+ var e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,fls.length,true);e.setUint16(10,fls.length,true);
+ e.setUint32(12,cs,true);e.setUint32(16,of,true);
+ return new Blob(ch.concat(ce,[new Uint8Array(e.buffer)]),{type:'application/zip'})}
+function dl(b,f){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},6000)}
+async function shr(b,f,t){try{var fl=new File([b],f,{type:b.type});
+ if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:f,text:t||''});return true}}catch(e){}return false}
+// ★ سكربت إقلاع النسخ المولّدة يفحص التفعيل المحفوظ — النسخة المفعّلة تعود بالباسورد بلا كود
+function buildCopy(E){
+ var j=JSON.stringify(E).replace(/</g,'\\u003c');
+ var boot='<scr'+'ipt>window.EMBED='+j+';try{'+
+  'document.documentElement.setAttribute("data-copy","1");'+
+  'if(window.EMBED.mode==="teacher")document.documentElement.setAttribute("data-role","teacher");'+
+  'var _s=(window.EMBED.mode==="teacher"||window.EMBED.act)?"login":"act";'+
+  'if(_s==="act"){try{var _c=JSON.parse(localStorage.getItem("kgc_"+window.EMBED.id+"_cfg")||"null");'+
+  'if(_c&&(_c._act==="1"||_c.adminPass))_s="login";}catch(x2){}}'+
+  'document.documentElement.setAttribute("data-s",_s);'+
+  '}catch(x){try{document.documentElement.setAttribute("data-copy","1");document.documentElement.setAttribute("data-s","act")}catch(y){}}<\/scr'+'ipt>';
+ return PRISTINE.replace('</head>',boot+'</head>')}
+
+// ═══ التسجيل + الحفظ المحصّن ═══
+function setD(v){if(!v)return;recD=v;editCopy=null;drawMain()}
+function pickCls(){curCls=gb('cls').value;drawMain()}
+function draft(){var c=curCls;if(!c)return null;
+ if(editCopy)return editCopy.list;
+ if(marks.d!==todayKey()){marks={d:todayKey(),a:{}};Ss('marks',marks)}
+ if(!marks.a[c])marks.a[c]=[];
+ if(marks.a[c].length&&typeof marks.a[c][0]==='string')marks.a[c]=nAbs(marks.a[c]);
+ return marks.a[c]}
+function drawMain(){
+ var bn=gb('bn');
+ if(isHol(recD)){bn.className='bn hol';bn.innerHTML='🎉 <b>عطلة رسمية</b> — '+fd(recD)+'<br>هذا اليوم مسجَّل عطلة رسمية — لا يُحسب من أيام الغياب (تسجيل استثنائي بالحفظ)'}
+ else if(wknd(recD)){bn.className='bn hol';bn.innerHTML='🛑 <b>'+pd(recD).toLocaleDateString('ar-EG',{weekday:'long'})+'</b> — يوم عطلة أسبوعية<br>تسجيل استثنائي بالضغط على الحفظ'}
+ else{bn.className='bn';bn.innerHTML='📅 '+fd(recD)+(recD===todayKey()?' <span class="bdg">اليوم</span>':'')+(editCopy?' — <span class="bdg j">وضع التعديل</span>':'')}
+ var hb=gb('holBtn'),hi=gb('holInf');
+ if(hb){if(isHol(recD)){hb.textContent='↩ إلغاء العطلة الرسمية لهذا اليوم';if(hi)hi.innerHTML='🎉 <b>'+fd(recD)+'</b> — مسجَّل عطلة رسمية: لا يُحسب من أيام الغياب'}
+  else{hb.textContent='🎉 عطلة رسمية — لهذا اليوم';if(hi)hi.innerHTML='لم يُسجَّل هذا اليوم عطلة — اضغط الزر لتسجيله عطلة رسمية فوراً'}}
+ var dw=gb('dateW');dw.style.display=(window._isMgr)?'block':'none';
+ var sel=gb('cls'),arr=classes();
+ sel.innerHTML='<option value="">-- اختر الفصل --</option>'+arr.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+ if(curCls&&arr.indexOf(curCls)>-1)sel.value=curCls;else curCls=sel.value;
+ var list=curCls?srtL(students.filter(function(s){return s.className===curCls})):[];
+ var r=curCls?att.find(function(a){return a.date===recD&&a.className===curCls}):null;
+ var sb=gb('saveB'),inf=gb('clsInf'),box=gb('list');
+ if(!curCls){box.innerHTML='<div class="em">🏛 اختر الفصل لعرض قائمة طلابه</div>';inf.textContent='';sb.style.display='none';return}
+ // ★ تسجيل الغياب الإجمالي: اليوم الذي يحمل تسجيلاً إجمالياً (pre) يُعرض مفتوحاً للتعديل — والمسودة تُهيَّأ من السجل مسبقاً مع الحفاظ على أي تحديدات جارية لنفس اليوم
+ if(r&&r.pre&&!editCopy){
+  var pk=recD+'|'+curCls;
+  if(marks._pk!==pk||marks._d!==recD){
+   var live=(marks._d===recD&&marks.a[curCls]&&marks.a[curCls].length)?marks.a[curCls].slice():null;
+   marks={d:todayKey(),a:{}};marks._pk=pk;marks._d=recD;
+   var seed=nAbs(r.absent);
+   if(live)live.forEach(function(x){var ix2=seed.findIndex(function(y){return y.n===x.n});if(ix2>-1)seed[ix2].c=x.c;else seed.push({n:x.n,c:x.c})});
+   marks.a[curCls]=seed;
+   Ss('marks',marks)}}
+ if(r&&!editCopy&&!r.pre){
+  sb.style.display='none';
+  var j=0,g=0;r.absent.forEach(function(x){if(x.c==='j')j++;else g++});
+  inf.innerHTML='🔒 هذا اليوم <b>مقفل</b> — معروض للقراءة';
+  var inn='<div class="lk"><h4>🔒 حُفظ تسجيل هذا اليوم'+(r.editedBy?' (مُعدَّل)':'')+'</h4>'+
+   '<div style="font-size:12px;color:#556">🕒 '+esc(r.savedAt)+' — '+esc(r.teacher)+(r.editedBy?' — ✏️ عدّل: '+esc(r.editedBy):'')+'</div>'+
+   '<div style="margin:8px 0"><b style="color:var(--red)">🚫 غ: '+g+'</b> | <b style="color:#b8860b">📄 ع: '+j+'</b> | الإجمالي: '+(g+j)+'</div>';
+  var gl=r.absent.filter(function(x){return x.c==='g'}).map(function(x){return esc(x.n)});
+  var jl=r.absent.filter(function(x){return x.c==='j'}).map(function(x){return esc(x.n)});
+  if(gl.length)inn+='<div style="font-size:12.5px"><b style="color:var(--red)">غ:</b> '+gl.join('، ')+'</div>';
+  if(jl.length)inn+='<div style="font-size:12.5px"><b style="color:#b8860b">ع:</b> '+jl.join('، ')+'</div>';
+  inn+='<button class="btnEdit" onclick="openEditModal('+att.indexOf(r)+')">🔓 فتح التعديل — تغيير الغياب أو التاريخ (بالباسورد)</button>';
+  box.innerHTML=inn+'</div>';return}
+ sb.style.display='block';
+ sb.textContent=editCopy?'💾 حفظ التعديلات'+((wknd(recD)||isHol(recD))?' (يوم عطلة)':''):'💾 حفظ وتصدير'+(recD===todayKey()?' — إغلاق تسجيل اليوم':' — حفظ لهذا اليوم')+(isHol(recD)?' (عطلة رسمية)':'');
+ var a=draft()||[],cj=0,cg=0;a.forEach(function(x){if(x.c==='j')cj++;else cg++});
+ inf.innerHTML='الطلاب: <b>'+list.length+'</b> | <span class="bdg">'+cg+'</span> غ | <span class="bdg j">'+cj+'</span> ع'+(editCopy?' — <b style="color:#b8860b">تعديل سجل '+fd(editCopy.oldDate||recD)+'</b>':'')+(r&&r.pre?'<br>🎯 <b style="color:#b8860b">هذا اليوم يحتوي «تسجيل غياب إجمالي»</b> — عدّل وسجّل الباقيين ثم «💾 حفظ وتصدير» ليقفل اليوم':'');
+ if(!list.length){box.innerHTML='<div class="em">لا يوجد طلاب في هذا الفصل — استوردهم من تبويب «🏺 طلاب»</div>';return}
+ // ★ زر 📱 إشعار ولي الأمر يظهر تلقائياً عند تجاوز حد الغياب (افتراضي 10)
+ box.innerHTML=list.map(function(s,i){var it=a.find(function(x){return x.n===s.name}),c=it?it.c:null;
+  var cl=c==='j'?'ab j':c==='g'?'ab g':'ab';
+  var lb=c==='j'?'ع بعذر ✓':c==='g'?'غ بدون عذر ✓':'غياب';
+  var gi=students.indexOf(s),tot=totalAbs(s.name,curCls);
+  var wa=tot>absLim()?(s.parent?'<button class="waB" onclick="warnParent('+gi+')">📱 إشعار ('+tot+')</button>':'<span class="noWa">⚠️ '+tot+' — بلا رقم</span>'):'';
+  return '<div class="stu"><span class="sn">'+esc(s.name)+' <span style="background:var(--bm);color:var(--gl);border-radius:10px;padding:1px 8px;font-size:10.5px">📊 '+tot+'</span> '+wa+'</span><button class="'+cl+'" onclick="tglM('+gi+')">'+lb+'</button></div>'}).join('')}
+// ★ دورة الغياب الجديدة: ضغطة واحدة = غياب بدون عذر — ضغطتان = غياب بعذر — ثلاث ضغطات = إلغاء
+function tglM(gi){var s=students[gi],a=draft();if(!a)return;
+ var i=a.findIndex(function(x){return x.n===s.name});
+ if(i<0)a.push({n:s.name,c:'g'});else if(a[i].c==='g')a[i].c='j';else a.splice(i,1);
+ marks._d=recD;
+ Ss('marks',marks);drawMain()}
+function clrMrk(){if(!confirm('تفريغ التحديدات؟'))return;var a=draft();if(a)a.length=0;Ss('marks',marks);drawMain()}
+// ★ أيقونة «عطلة رسمية» بصفحة التسجيل — تعليم اليوم الحالي عطلة/إلغاؤها مباشرة (متاحة للمالك والمعلمين)
+function holToggle(){
+ if(isHol(recD)){
+  if(!confirm('إزالة '+fd(recD)+' من العطلات الرسمية؟\nسيعود اليوم يوماً دراسياً عادياً ويُحسب من أيام الغياب.'))return;
+  holDel(recD);tst('↩ أُلغيت العطلة الرسمية — عاد اليوم يوماً دراسياً')}
+ else{
+  if(!confirm('تسجيل '+fd(recD)+' عطلة رسمية؟\nلن يُحسب هذا اليوم من أيام غياب أي تلميذ، ويظهر بوسم «عطلة رسمية» في صفحة التسجيل.'))return;
+  holAdd(recD);tst('🎉 سُجّل اليوم عطلة رسمية ✓ — لن يُحسب من أيام الغياب')}
+ drawMain();holDrawSet();
+ if(gb('v-bdg').classList.contains('on'))bdg();
+ if(gb('v-rec').classList.contains('on'))recs()}
+function openEditModal(idx){
+ var w=document.createElement('div');w.className='editModal';w.id='edMd';
+ w.innerHTML='<div class="pwc"><div class="ankh">🔓</div><h2 style="font-size:19px">فتح تسجيل للتعديل</h2>'+
+  '<div class="s">'+fd(recD)+' — الفصل: '+esc(curCls)+'</div>'+
+  '<label>🔑 الباسورد — الدخول وفتح التعديل:</label><input type="password" id="edPw" placeholder="••••">'+
+  '<label style="margin-top:8px">📅 تاريخ جديد (اختياري — للتسجيل في أي يوم سابق):</label>'+
+  '<input type="date" id="edDt" value="'+recD+'">'+
+  '<button class="bt bg" onclick="doOpenEdit('+idx+')">🔓 فتح التعديل</button>'+
+  '<button class="bt bo" onclick="gb(\'edMd\').remove()">↩ إلغاء</button></div>';
+ document.body.appendChild(w);gb('edPw').focus()}
+function doOpenEdit(idx){
+ var rec=att[idx];if(!rec)return;
+ var pw=gb('edPw').value,ok=false;
+ if(!isCopy&&pw===CFG.pw)ok=true;// ★ باسورد المالك بالرئيسية
+ var ap=adminPwOK();
+ if(!ok&&pw===ap)ok=true;// ★ باسورد المدير بالنسخ
+ if(!ok){alert('❌ الباسورد خاطئ');return}
+ var nd=gb('edDt').value||recD;
+ editCopy={idx:idx,list:nAbs(rec.absent),oldDate:rec.date,oldCls:rec.className,teacher:rec.teacher,date:nd};
+ gb('edMd').remove();
+ recD=nd;curCls=rec.className;
+ tst('✏️ وضع التعديل — عدّل ثم احفظ، أو غيّر التاريخ من الأعلى ثم احفظ');
+ drawMain()}
+function saveRec(){var c=curCls;if(!c){alert('اختر الفصل أولاً');return}
+ var a=draft();if(!a)return;
+ var ab=a.slice(),dk=recD,ng=0,nj=0;ab.forEach(function(x){if(x.c==='j')nj++;else ng++});
+ var isEdit=!!editCopy,wk=wknd(dk);
+ var cnf=(isEdit?'حفظ تعديلات تسجيل ':'حفظ تسجيل يوم ')+fd(dk)+'\n🏫 الفصل: '+c+'\n🚫 غ: '+ng+' — 📄 ع: '+nj;
+ if(isEdit&&editCopy.oldDate!==dk)cnf+='\n📅 نقل التسجيل من '+fd(editCopy.oldDate)+' إلى '+fd(dk);
+ if(wk)cnf+='\n⚠️ يوم عطلة أسبوعية (تسجيل استثنائي)';
+ if(isHol(dk))cnf+='\n🎉 عطلة رسمية (تسجيل استثنائي) — لن يُحسب من أيام الغياب';
+ if(!confirm(cnf+'\nمتابعة؟'))return;
+ var ns=new Date().toLocaleString('ar-EG'),who=(window._who||'الإدارة').replace('👑 ','').replace(/^👨‍🏫 /,'');
+ if(isEdit){
+  att=att.filter(function(x){return !(x.date===editCopy.oldDate&&x.className===editCopy.oldCls)});
+  var rec={date:dk,className:c,absent:ab,savedTs:Date.now(),teacher:editCopy.teacher||who,savedAt:ns,editedBy:who};
+  att.push(rec);Ss('att',att);snapshot();
+  msgs.unshift({d:ns,c:c,m:'✏️ *تعديل تسجيل*\n📅 '+fd(dk)+'\n🏫 الفصل: '+c+'\n✏️ بواسطة: '+who+'\n🚫 غ: '+ng+' — 📄 ع: '+nj});
+  editCopy=null;
+ }else{
+  var rec={date:dk,className:c,absent:ab,savedTs:Date.now(),teacher:who,savedAt:ns};
+  att=att.filter(function(x){return !(x.date===dk&&x.className===c)});att.push(rec);
+  Ss('att',att);snapshot();
+  msgs.unshift({d:ns,c:c,m:repB(rec)});
+  if(msgs.length>100)msgs.length=100;
+ }
+ Ss('msgs',msgs);
+ marks.a[c]=[];delete marks._pk;delete marks._d;Ss('marks',marks);
+ drawMain();drawHis();tst('💾 حُفظ التسجيل ✓');
+ // ★ مركز الرسائل: ملف .kg واحد + فتح محادثة المسؤول برقمه — بلا أي نسخ
+ if(isCopy){
+  var code=waCode({date:dk,className:c,teacher:who,absent:ab});
+  var fn='رسالة_'+String(c).replace(/[\\/:*?"<>|]/g,'-')+'_'+dk+'.txt';
+  window._kgF={fn:fn,blob:new Blob(['\ufeff'+code+'\n'+repB({date:dk,className:c,teacher:who,absent:ab})],{type:'text/plain;charset=utf-8'}),wa:CFG.waRecv||''};
+  var bx=gb('waCd2');
+  if(!bx){bx=document.createElement('div');bx.id='waCd2';gb('list').parentNode.appendChild(bx)}
+  bx.innerHTML='<div class="nt">📱 <b>فُتحت محادثة المسؤول</b> — وملف الرسالة <b>نُزّل في «التنزيلات»</b><br>في واتساب اضغط <b>📎 ← المستندات ← اختر «'+esc(fn)+'»</b> ← أرسل ✓</div>'+
+   '<button class="bt bg" onclick="sendKg()">📤 فتح واتساب المسؤول + تنزيل الملف</button>';
+  try{dl(window._kgF.blob,fn)}catch(e){}
+  sendKg();
+ }}
+function waCode(r){return 'كغ#'+r.date+'#'+r.className+'#'+r.teacher+'#'+(r.absent.length?r.absent.map(function(x){return x.n+':'+(x.c==='j'?'ع':'غ')}).join(';'):'كامل')}
+// ★ فتح محادثة المسؤول مباشرة + تنزيل ملف الرسالة
+
+// تنزيل ملف الغياب برابط مباشر، حتى إذا تعطل التنزيل التلقائي
+var _kgDownloadUrl = '';
+
+function sendKg() {
+  if (!window._kgF || !window._kgF.blob) {
+    alert('لا يوجد ملف غياب جاهز. احفظ تسجيل الغياب أولاً.');
+    return;
+  }
+
+  var fn = window._kgF.fn || 'رسالة_غياب.txt';
+  var bx = gb('waCd2');
+
+  try {
+    if (_kgDownloadUrl) {
+      URL.revokeObjectURL(_kgDownloadUrl);
+    }
+
+    _kgDownloadUrl = URL.createObjectURL(window._kgF.blob);
+
+    if (bx) {
+      var a = gb('kgDirectDownload');
+
+      if (!a) {
+        a = document.createElement('a');
+        a.id = 'kgDirectDownload';
+        bx.appendChild(a);
+      }
+
+      a.href = _kgDownloadUrl;
+      a.download = fn;
+      a.textContent = '⬇ اضغط هنا لتنزيل ملف الغياب: ' + fn;
+      a.className = 'bt bo';
+      a.style.display = 'inline-block';
+      a.style.margin = '10px 0';
+      a.style.padding = '12px';
+      a.style.textDecoration = 'none';
+      a.style.cursor = 'pointer';
+    }
+  } catch (err) {
+    alert('تعذر تجهيز ملف التنزيل: ' + err.message);
+    return;
+  }
+
+  if (window._kgF.wa) {
+    openWa(
+      window._kgF.wa,
+      '📂 تسجيل الغياب — يرجى إرفاق ملف ' + fn +
+      ' من 📎 ثم المستندات'
+    );
+
+    tst('افتح رابط تنزيل الملف الظاهر في التطبيق إذا لم يبدأ التنزيل تلقائياً.');
+  } else {
+    tst('اضغط رابط تنزيل ملف الغياب، ثم أرسله للمسؤول عبر واتساب.');
+  }
+}
+
+function dlKg() {
+  if (!window._kgF || !window._kgF.blob) {
+    alert('لا يوجد ملف غياب جاهز.');
+    return;
+  }
+
+  try {
+    if (!_kgDownloadUrl) {
+      _kgDownloadUrl = URL.createObjectURL(window._kgF.blob);
+    }
+
+    var a = document.createElement('a');
+    a.href = _kgDownloadUrl;
+    a.download = window._kgF.fn || 'رسالة_غياب.txt';
+    a.style.display = 'none';
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch (err) {
+    alert('تعذر التنزيل: ' + err.message);
+  }
+}
+function repB(r){var j=r.absent.filter(function(x){return x.c==='j'}),g=r.absent.filter(function(x){return x.c==='g'});
+ var m='𓂀 *تقرير غياب يومي* 𓂀\n━━━━━━━━━\n📅 '+fd(r.date)+'\n🏫 المدرسة: '+(CFG.school||'—')+'\n🏫 الفصل: '+r.className+'\n👨‍🏫 المسجل: '+r.teacher+'\n';
+ if(g.length){m+='🚫 *غياب بدون عذر ('+g.length+'):*\n';g.forEach(function(x,i){m+=(i+1)+'. '+x.n+'\n'})}
+ if(j.length){m+='📄 *غياب بعذر ('+j.length+'):*\n';j.forEach(function(x,i){m+=(i+1)+'. '+x.n+'\n'})}
+ if(!g.length&&!j.length)m+='✅ لا يوجد غياب اليوم 🎉\n';
+ return m+'☥ ━━━━━ ☥'}
+// ═══ ★ تسجيل الغياب الإجمالي — عدة أيام (من — إلى) — داخل صفحة التسجيل فقط ولا يظهر في ملفات المعلمين ═══
+var BULK_T='🎯 تسجيل إجمالي';
+function bulkOnly(r){return !!r.pre&&r.via!=='wa'}
+function blkOpen(){
+ if(isTeacher)return;
+ if(!students.length){alert('⛔ لا يوجد طلاب — استوردهم أولاً من تبويب «🏺 طلاب»');return}
+ // ★ تذكّر صفحة التسجيل وموضع التمرير اللذين كنا عليهما — لأيقونة «↩ عودة»
+ try{window._blkBack={vw:(document.querySelector('.vw.on')||{}).id||'v-main',btn:document.querySelector('.nv button.on'),y:window.scrollY||0}}catch(e){window._blkBack=null}
+ gb('blkQ').value='';gb('blkD1').value=todayKey();gb('blkD2').value=todayKey();
+ gb('blkTy').value='g';gb('blkRes').textContent='';
+ window._blkLast=null;
+ blkDraw();blkCount();
+ gb('blkM').style.display='flex'}
+function blkClose(){gb('blkM').style.display='none'}
+// ★ أيقونة «↩ عودة»: تُغلق النافذة وتُعيد فتح نفس صفحة التسجيل التي كنا عليها بنفس موضع التمرير
+function blkBack(){
+ gb('blkM').style.display='none';
+ try{var B=window._blkBack||{};
+  if(B.vw&&!gb(B.vw).classList.contains('on')){
+   document.querySelectorAll('.vw').forEach(function(v){v.classList.remove('on')});
+   gb(B.vw).classList.add('on');
+   document.querySelectorAll('.nv button').forEach(function(b){b.classList.remove('on')});
+   if(B.btn)B.btn.classList.add('on')}
+  window.scrollTo(0,B.y||0)}catch(e){window.scrollTo(0,0)}}
+function blkDraw(){
+ var l=students.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')});
+ gb('blkLst').innerHTML=l.map(function(s){
+  var gi=students.indexOf(s);
+  return '<label class="blkRow" data-n="'+esc(s.name)+'"><input type="checkbox" class="blkCk" value="'+gi+'"><span style="flex:1">'+esc(s.name)+'</span><small>🏛 '+esc(s.className)+'</small></label>'}).join('')||'<div class="em">لا يوجد طلاب</div>';
+ blkQry()}
+function blkQry(){var q=(gb('blkQ').value||'').trim();
+ document.querySelectorAll('#blkLst .blkRow').forEach(function(el){
+  el.style.display=(!q||el.getAttribute('data-n').indexOf(q)>-1)?'flex':'none'})}
+function blkAll(on){document.querySelectorAll('#blkLst .blkRow').forEach(function(el){
+  if(el.style.display!=='none'){var c=el.querySelector('.blkCk');if(c)c.checked=on}})}
+// ★ الحسبة الذكية — دائماً بلا مربع اختيار: الجمعة والسبت والعطلات الرسمية مستبعدة تلقائياً
+function blkDays(d1,d2){var days=[],d=pd(d1),e=pd(d2),guard=0,total=0,wk=0,hol=0;
+ while(d<=e&&guard<420){var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');total++;
+  if(wknd(k)){wk++}else if(isHol(k)){hol++}else days.push(k);
+  d.setDate(d.getDate()+1);guard++}
+ return{days:days,total:total,wk:wk,hol:hol,over:guard>=420}}
+function blkCount(){var d1=gb('blkD1').value,d2=gb('blkD2').value,el=gb('blkCnt');
+ if(!d1||!d2||d2<d1){el.innerHTML='🧠 الحسبة الذكية: تُستبعد تلقائياً الجمعة والسبت والعطلات الرسمية — حدّد المدة ليظهر العدّ';return}
+ var C=blkDays(d1,d2);
+ if(C.over){el.innerHTML='⚠️ المدة أطول من سنة كاملة — قسّمها إلى مدد أقصر';return}
+ el.innerHTML='🗓 المدة كاملة: <b>'+C.total+'</b> يوم — 🛑 الجمعة والسبت: <b>'+C.wk+'</b> — 🎉 العطلات الرسمية: <b>'+C.hol+'</b><br>✅ أيام الغياب التي ستُسجَّل فعلياً: <b>'+C.days.length+'</b> يوم'+(C.days.length?'':' — ⚠️ لا توجد أيام دراسة ضمن المدة')}
+function blkSave(){
+ if(isTeacher)return;
+ var gis=[];document.querySelectorAll('#blkLst .blkCk:checked').forEach(function(c){gis.push(+c.value)});
+ if(!gis.length){alert('☑ اختر تلميذاً واحداً على الأقل من القائمة');return}
+ var d1=gb('blkD1').value,d2=gb('blkD2').value;
+ if(!d1||!d2){alert('📅 حدد تاريخَي البداية والنهاية (من — إلى)');return}
+ if(d2<d1){alert('⚠️ تاريخ النهاية قبل البداية — صحّح المدة');return}
+ var ty=gb('blkTy').value==='j'?'j':'g';
+ var C=blkDays(d1,d2),days=C.days;
+ if(C.over){alert('⚠️ المدة أطول من سنة كاملة — قسّمها إلى مدد أقصر');return}
+ if(!days.length){alert('⚠️ لا توجد أيام دراسة ضمن المدة — كلها عطل (جمعة/سبت/عطلات رسمية)');return}
+ var tnm=ty==='j'?'📄 غياب بعذر':'🚫 غياب بدون عذر';
+ var lst=gis.map(function(g){return students[g].name+' ('+students[g].className+')'});
+ if(!confirm('🎯 تسجيل '+tnm+'\n👥 عدد التلاميذ: '+lst.length+'\n📅 المدة: '+fd(d1)+' ← '+fd(d2)+'\n🗓 الحسبة الذكية: المدة '+C.total+' يوم — 🛑 جمعة وسبت: '+C.wk+' — 🎉 عطلات رسمية: '+C.hol+'\n✅ أيام الغياب المحسوبة: '+days.length+' يوم\n\nمتابعة؟'))return;
+ var ns=new Date().toLocaleString('ar-EG'),who=(window._who||'الإدارة').replace('👑 ','');
+ var cntNew=0,cntUpd=0,cntLock=0,cntAb=0,touch={};
+ days.forEach(function(dk){
+  gis.forEach(function(gi){
+   var s=students[gi];
+   var r=att.find(function(a){return a.date===dk&&a.className===s.className});
+   if(r&&!r.pre){cntLock++;return}// يوم مقفل مسبقاً بحفظ رسمي — لا يُمس من هنا
+   var tk2=dk+'|'+s.className;
+   if(!r){r={date:dk,className:s.className,teacher:BULK_T,savedTs:Date.now(),savedAt:ns,pre:1,absent:[]};att.push(r);touch[tk2]='new'}
+   else if(!touch[tk2])touch[tk2]='upd';
+   r.savedTs=Date.now();r.savedAt=ns;
+   var ix=r.absent.findIndex(function(x){return x.n===s.name});
+   if(ix<0){r.absent.push({n:s.name,c:ty});cntAb++}
+   else{if(r.absent[ix].c!==ty)cntAb++;r.absent[ix].c=ty}})});
+ Object.keys(touch).forEach(function(k2){if(touch[k2]==='new')cntNew++;else cntUpd++});
+ Ss('att',att);snapshot();
+ var mm='𓂀 *تسجيل غياب إجمالي* 𓂀\n━━━━━━━━━\n📅 من: '+fd(d1)+'\n📅 إلى: '+fd(d2)+'\n🗓 الحسبة الذكية: المدة '+C.total+' يوم — 🛑 جمعة وسبت: '+C.wk+' — 🎉 عطلات رسمية: '+C.hol+'\n✅ أيام الغياب المحسوبة: '+days.length+' يوم\n📄 النوع: '+tnm+'\n✍️ بواسطة: '+who+'\n👥 التلاميذ:\n';
+ lst.slice(0,15).forEach(function(nm,i){mm+=(i+1)+'. '+nm+'\n'});
+ if(lst.length>15)mm+='… و'+(lst.length-15)+' تلميذاً آخر\n';
+ mm+='☥ ━━━━━ ☥';
+ msgs.unshift({d:ns,c:'🎯 إجمالي',m:mm});if(msgs.length>100)msgs.length=100;
+ Ss('msgs',msgs);
+ window._blkLast={gis:gis,days:days,ty:ty,d1:d1,d2:d2,total:C.total,wk:C.wk,hol:C.hol};
+ // ★ تصفير بيانات النافذة فور الحفظ لتسجيل تلميذ آخر مباشرة — ويقف مؤشر الكتابة على خلية اسم التلميذ
+ gb('blkQ').value='';blkDraw();
+ gb('blkD1').value=todayKey();gb('blkD2').value=todayKey();
+ gb('blkTy').value='g';blkCount();
+ gb('blkRes').innerHTML='✅ <b>حُفظ وترحّل لـ '+days.length+' يوم دراسي</b> (المدة كاملة '+C.total+' — 🛑 '+C.wk+' جمعة وسبت — 🎉 '+C.hol+' عطلة رسمية) — سجلات جديدة: '+cntNew+' — محدَّثة: '+cntUpd+' — إدخالات غياب: '+cntAb+
+  (cntLock?' — ⚠️ تُخطّى '+cntLock+' يوم مقفل مسبقاً':'')+
+  ' <button class="bt bl bs" style="margin:2px 0 0;padding:5px 10px;font-size:11.5px" onclick="blkExpLast()">⬇ تصدير Excel لهذا التسجيل</button>';
+ try{gb('blkQ').focus()}catch(e){}
+ tst('🎯 حُفظ تسجيل الغياب الإجمالي — '+days.length+' يوم ✓');
+ // ★ تحديث المسودة المفتوحة حالياً إن كانت لنفس اليوم/الفصل المتأثر — تحديدات المدير الجارية لا تضيع
+ if(curCls&&!editCopy){
+  var rr=att.find(function(a){return a.date===recD&&a.className===curCls});
+  var aff=rr&&!!rr.pre&&days.indexOf(recD)>-1&&gis.some(function(gi){return students[gi].className===curCls});
+  if(aff){
+   if(!marks.a[curCls])marks.a[curCls]=[];
+   var dr=marks.a[curCls];
+   gis.forEach(function(gi){var s=students[gi];if(s.className!==curCls)return;
+    var ix=dr.findIndex(function(x){return x.n===s.name});
+    if(ix>-1)dr[ix].c=ty;else dr.push({n:s.name,c:ty})});
+   marks._pk=recD+'|'+curCls;marks._d=recD;
+   Ss('marks',marks)}}
+ drawMain();drawHis();
+ if(gb('v-rec').classList.contains('on'))recs();
+ if(gb('v-bdg').classList.contains('on'))bdg()}
+function blkExpLast(){
+ if(!window._blkLast)return;
+ var L=window._blkLast,tnm=L.ty==='j'?'غياب بعذر':'غياب بدون عذر';
+ var aoa=[['تسجيل غياب إجمالي — '+(CFG.school||'')],['المدة: من '+L.d1+' إلى '+L.d2],['المدة كاملة: '+L.total+' يوم — الجمعة والسبت: '+L.wk+' — العطلات الرسمية: '+L.hol+' — أيام الغياب الفعلية: '+L.days.length],[],
+  ['م','التاريخ','اليوم','الفصل','التلميذ','نوع الغياب']];
+ var i=0;
+ L.days.forEach(function(dk){
+  L.gis.map(function(g){return students[g]}).forEach(function(s){
+   aoa.push([++i,dk,pd(dk).toLocaleDateString('ar-EG',{weekday:'long'}),s.className,s.name,tnm])})});
+ xExp(aoa,'تسجيل إجمالي','تسجيل_غياب_إجمالي_'+L.d1+'_الى_'+L.d2+'.xlsx',[{wch:5},{wch:12},{wch:13},{wch:11},{wch:26},{wch:14}])}
+
+// ═══ 📌 تثبيت التطبيق — أيقونة حقيقية على الشاشة الرئيسية ═══
+// ★ بيانات تطبيق ويب كاملة (manifest) + أيقونتان مدمجتان داخل الملف — يتيح التثبيت المباشر بنقرة عند فتح التطبيق من رابط
+var PIN_I192='data:image/png;base64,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';
+var PIN_I512='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAXdklEQVR42u3da7cddX0H8P/J2qvVvoJKEgLUCrSC7Uswldr2UW+2BpYWBYQEcuGSADlJaO4XQJIQSLBSu7qKaLWXR73Xt6AkWLACEiCxr0CqT6YPyEkDnrNvM/+Z/+XzWWuecDln75k98/3Ob2b2WQhEten31jXWAsDsnv2n8wvWQjxWbgc2/u7VQh6gR6f/+S35pQAIewCUAgVA4AOgECgAAh8AhUABEPoAKAO1FwDBD6AIKABCP4p7v/QRexjAHJ75yo+VAQWgvXsiBv99Qh6gV6ciloMzlRSB4t9k18Ev7AHqKAWlF4Fi31yXwS/0AeotA6UWgeLe1D2/0z7477tb4AMUVQiea18IzvxLWUWgmDcj+AFQBCoqAG2DX+gDKAM1FoFsX7zgB0ARqKwA3D1n+G8W+gCM8fScZeC5DEtAVi9Y8AOgCFRWAOYJf8EPQN9FIJcSkMWLnDX8BT8AQxaBHEpA0i/QWT8ApgGVFQBn/QCYBlRWAO7+9NrZwv+eq9L+sJy5aI8BqPi4/ty/vp1c3ib1gr40Y/BvSegDclLIA/Qi52P/VxIqAsm8kNzCX+ADKAQ5l4AkXsQs4T/khhb6AMpAFxmRQgkY/AWkHv5CH0AZKLEEDPrLUw1/oQ+gDJReAgb7xdOGv+AHoOQiMFQJGOSXphT+JYX+seN32LuBqHZse14ZKKQE9P4LUwl/wQ+gCKSUN32XgFV9/rK7Pr22aUIIk5aYG+PEmYvhxJmLYZrXkcsC0LeSjqFLuRCzYEzzOu6a8XH4bCYAd/32dG9s68aI4X+6vGv8j59w9g8MY/vW54t7Tylk0F/8Wz+TgF4mAEOH/4nTF4sMfwDyyYtpM27azEy+AAwZ/oIfgJTyI6USELUADB3+NShxBAc49qRUBEotAdEKgPAHQAlItwREu9FgmhfddfjXHvxuCASc+cc1RG7Fuikwyg+9c4rw39bxSjzurB+AHgyRX1+NUAI6vwQg/AEoWdeZM00m3hnhUkCnjaLv8Bf8AJQyDeh7ErCq5BUFALlMA7Zt7PfPF486O/u/ZU0Tmn6+xfD4sxd86gBIowQ8eyFs27S6mx82IUfvvGVN89V/f6eTKUAnE4A7b1kzefTf0coR/gCkWAI6mQJMkZXTZG4vBUD4A0B+JaD1GOGOCS/i/o7C/ynhD0AG+sq951teCmg1AbijozGE8AegFH1lVtsMXhXzF3fRgoQ/ADWWgGkytE0JiPYYoPAHQAkYPks7LQB9jf4BgDiZHGUC4OwfANKeAsxcAPq461/4A6AETJ+t80wBVpW4ogBAto0301cBf/FTa5px31L4wL3tz/4bdxcAwLJTgC8/c2FsRv/lf0z/3QCdTQC6CP9xbwwActZFxnWRtTMXgC9+Ku6d/8IfACWgnVmyupMJQNtGIvwBUAL6nQJMVQBin/0DAP1OAVpPAJz9A0B+U4CJBcDZPwCUNwWY+LjAF8b8kAdbNpAnnf0DULGYOfq1CY8Erpo3/NsS/gDULmYWTsrwVVY/ANRn7HjgC7+1euXx/31r5m88p96x5gEgcqZ+7T8vLMw8ARgX/gBA+sZl+VyXAJz9A0B32mTjvJm8ytk/ANQ3BVj2rwHGTH/NAgCGz9aZLwE81GL8/4TxPwB0npHzZPPPFYDbjf8BoCjLZftMEwBn/wBQxhTAFwEBQIUUAACo0PueArh9/eomxm36Tzxt/A8A02bmQ5vnvOQ+JsNvX7+6+avv/P83A049AZj7xQAAvZglq0dTFodWPFYAAP2YNnOj3wPwuPE/ACSXnZcLwJ+tX/n5/+3G/wCQhXGZfWXWewoAACoUtQAY/wNAmhlqAgAAJgAAQA1GIYTw+fWrm5XuANzR4gZAj/8BQP+2b14Tjq1wCeHz61c3f/2dCwvvfQ9A031UHzv5ti0AAC2zdMeWtXOehY/PdpcAAKBCCgAAKAAAgAIAACgAAEAZRp/75FUr3if48Lx3HgaPAEIK2uzDS456ogeytGPL2hX338998qpmFOOXOmBAXiE/78+3r0N8R0++HWU/H1m1IPC7ei0KAeRDAQChH+V1KgOQegGIcbHeDQDQPky3rs379V9ZBk4oAzCIxgQAhH4i70sZgFQmAIDgH+C9KgIwcAFwBQCG80hFwb9SETiiCEA0jQkACP7U14UiAD1PAKwCEPyKACgAgOBXBEABAAS/IgAl8seAQPhbj2ACAAgs0wAwAQCEv/ULZU4Amqb7p/Zj/ExI2aPbrrYSei4Bh4+/ZWVAizw2AQDhb71DhRQAEELWPygAgPCxHaAGngIAgVPMNnFfAJgAgPC3fQAFAISL7QRcyZ8DhinsFCrZlYBDLgfA2Dw2AQDhb7tBhRQAECK2H1RoFFwDgOXD437hUUoJOPSUywFUqjEBAOFvewIKAAAoAICzRdsVKuMxQLjCopAovgQcdD8AFfEYIAh/bGdQAEAo2N6gAAAACgA4G8R2BwUAhAC2PxRoFJoI9+w3ngMAMuF4RaWf75G1Q7Vnfw+sq+a9HvzyeetnzPucZ/1A9hMA3wNAjXYVHm4HOgi0D/6MktfZ4gPrOllnkNwAYFwBsHpA4CsEUB83AeLsP/PgH+rMdcjf7XMBCgBUeZBPKXxLKgJKADVxCQAyC/7UX5sQBRMAcHZX4Vl27hMBBQYFAHDWX+Hrhlp4DJAq7M7wrG5/AQG69B5yW/+7HlhXxPqH8Y8BagCQXnA+eb6497P7wcxKmOMYhTcAlwAo/+w/s+ApLfxzfV/ZFRaYkQIAQtL7AwUAEI7eJygAkLlcxri1hWIu79dlABQAQPh731BWAWjCezcJLrfMq7FYElhyOHvb9+T5qrfRvgxKwO4H19mfLIMvMfLYBAAGDH+sBxhsAmAVAIACAEXYk/j431lvXutjj5sBUQAA4W+9QAlGoYnwfZeN79AE+4ftBil/bk0AKM6eh65J9yz3iTdtoEzXT8qfK5iHAgDCzXqCCvlzwNAT+4VtCCl9Zk0AKMpjiY5p9zqrLWJ9PeYyAAVRAABAAQAAFACgNeN/6w0UAABAAYAupXiDlrPY8tafGwEpxcgXAUI89gXbFVL9rJoAAECFFAAAUACArvz5429aCdYjJGtkFUBFYbr9GoELKADUFWzWy3z/j0Kw/DqyXlAAgKIL0dLPEnhQWAHw1wAhjiH2g70RJyFLReAxRcBxjiI+p24ChAiGCMm9PV0G2TvA5RalA7qnAEAB+g7lve65gOyNgq8ChGz3gb07rh28dDx27Ee2MWT4OTUBgFzP+gcM/xRfBzAbBQAAFADA2b8pANTAY4CQ2T6wL9Gw3bvj2rCnovsBHOfI/XNqAgAZ2Zf4mfY+kwDIhgIAAAoA4OzaFAAUAABAAQCcVZsCQBlGwWMAYB+wDrw/qvucmgBAjDPgh50BW5+Q+ATAAACcIHr/3h/1fU5NACBx+zM9+93vrB2SpgBQhN1Hf2Ql4PMGCgAAoADAAIzArUdQAAAABQAAGJbHACEijwJ6X5DqZ3UUmggf5cbuQf92HXkjHHjkuqRe04GHrw27jrxR8dGn3bEgte259DmDEvZBlwAAoEIKAMSeAiR4Fmu9AQoAACgAAIACAJlJ9QYt4+wy1pcbACmJxwChJ4337P1AQp9ZEwDoyUFTAOsJEqIAUJzFhMe0wi3f9bNo/I8CAAAoAIApgPUCGRaAJoQVl3k1Fsuwy+LhtMe1Bx+5bvr3k7Mp32Pq4b94+A37lWXYJcI+aAIAAFVOAIBhpgCPGnlbDzBgAXAFwFLqsvNw+ndtH3z0uqqvAOQQ/jsPv2F/spR4BcAEAIZ2qNIz4EPO/GHYCYBVQMlymALUGIa5vN9cPj+gAIBQ9D4BBQCEo/cHKABUKrcxbqkhmdv7Mv5HAQCEpfcDxRk1TfcPGsX4mdDGo4deD4d3/orQ9B6m/rxACcblsQkAAFRIAaCqKQD4nIACAAAKADi7w+fD5wMFABzk8bkABQAAKMkoxgN7HgIkdY8cej0cyeyxQOJ+HqBEjQkAOOjjcwAKAABUbhRcA6Dms7+Dr4cjiy4F1Lz9oWiNCQAIAWx3UAAAQAEAZ4POBm1vUABAKGA7Q+l8DwBc4eGDr4ejbgosevtCTXwPAAgJ29V2BQUAABQAwNmi7QkKACA0bEco3yg0EW7Za9wGSCHhceC1cHTXR62IjLcfVG1MHpsAgBCx3aDGCYDHAGGyHQdeC8dMArLaXoDHAEGo2E6AAgDCxfYBRlYBzBcyLgkIfjABAKGD7QAKAAgfrH9QAEAIYb1DYjwGCB3YfimMHndfQG/rGmiXxyYAIJysX6hxAhCMAKDbkNp/aRqw2zSg63UKdJfHJgAgtKxHqHICAJgGCH5QAABFQPCDAgAoAoIfSiwA7gGE/j10KeyeUAQurwug3zw2AQBFQPBDjRMAqwAUAcEPCgCQSDiWVAaEPigAQEVTAcEPKReAJsIte43bAAHHAkh5H/RNgABQIQUAACrkewCAaBwLIN190AQAACqkAACAAgAAKAAAgAIAACgAAECmRr4IEIjFsQDS3QdNAACgQgoAACgAAIACAAAoAACAAgAAZMpfAwSicSyAdPdBEwAAqJACAAAVGgVfBQjE4lgAye6DJgAAUCEFAAAUAABAAQAAiuR7AIBoHAsg3X3QBAAAKqQAAIACAAAoAABAkUbBXYBALI4FkOw+aAIAADVOAAwAAAMAqG8fNAEAgAopAACgAAAACgAAoAAAAAoAAJApjwEC0TgWQLr7oAkAANQ4AQhNhI7e6P2AYwGkvA+OrB3mdXLf9VYCPiMJ2LLnB1YCc0wAwMEcito3FQIUAAQ/VLzPKgIoAAh+UATgfTwFgPAH+zM1FoAmvPec4HLLvBpL1ouDBZRZAhzf8l1i5LFLAFz2tOCHKvbxzS4JEFwCQPiD/R0FAACopQC4CaD6xdkAVDoFcPyr+iYAE4DaDwL7hT/Y/6lzAoCdH3AcoDr+HDBA5Ryz69y2JgCVOqX1A44HVVMAAEABQNsHHBdQAAAABQAAUAAAgEyNmqb7B0Bi/Ey68cyBG6wEYFmn9l8f7t31qhVRkHF5bAIAABVSAABAAQAAFAAAQAEAABQAACBT/hogAI7fFW5PEwAAqJACUJlNvuQDcHwghDAKrgEA4Nhd3TY1AQCACikAAKAAUINNi67zAY4LCgAAUF8BaMJ79wgst8yrsSS/bNT2gUs2Lr7quJj4EiOPTQAAoMYJgFVQd+sHHAdQALDzA/Z/FAAcBAD7PQoAAFCMUWgifPdj4/skszsb2PlKOH3oRisCKtnfqcSYPPbngLnsnksHhTOKABS9j1NR/o/5dy4B4CAB9msqpADgYAH2Zyo0sgqYdNBwSQAEPwoAigAg+FEAqPmgohCAwEcBwEGHSHIuWj4jkHAB8BggEItjAaS7D3oKAABqnAAEIwDACACq2wdNAACgQgoAACgAAIACAAAoAABAGXwPABCNYwGkuw+aAABAhRQAAFAAAIAajEIT4Spd48of4FgAKe+DJgAAUCEFAAAq5DFAIBrHAkh3HzQBAIAKKQAAoAAAAAoAAKAAAAAKAACQqZEvAgRicSyAdPdBEwAAqJACAAAKAACgAAAACgAAoAAAAAoAAJALfw4YiMaxANLdB00AAKDGCUDwVYBAtNMPxwJIdR80AQCACikAAKAAAAAKAABQJI8BAtE4FkC6+6AJAABUSAEAAAUAAFAAAAAFAAAowyh4DACIxbEAkt0HPQYIyH+ocB90CQAAKqQAAIACAAAoAACAAgAAKAAAQKY8BghE41gA6e6DJgAAUOMEIDQROnqj9wOOBZDyPmgCAAAVUgAAQAEAABQAAEABAADK4HsAgGgcCyDdfdAEAAAqpAAAgAIAANRgFNwEAMTiWADJ7oMmAABQIQUAACrkMUAgGscCSHcfNAEAgAopAACgAAAACgAAoAAAAAoAAJCpUdN0/6BOjJ8J5MexANLdB00AAKBCCgAAKAAAgAIAACgAAIACAAAoAABALvw5YCAaxwJIdx80AQCACikAAFChUXANAIjFsQCS3QdNAACgQgoAACgA3fibp26yZgEg4Uwdfe/Nnyx84ppfWvYqwW33nwsvzPmLXfoDHAdgOLfdf27Ff/fSmz9ZcAkAACqkAACAAgAAKAAAgAIAAJRhFEIIoen+Xt0Xnrop3LbtrDUMLd227Wx44fjNWb5uoGWWttn3J2T7KIQQXjr/7sLN6z687H9567az4etzvgCPAEG97P8wnFvHFPCz599dCMElAACokgIAAApAt76e4XVLSNGtmV1Pv9X1f0g+Q00AAKDmCcDSTQHaPDirdvYPZR4rrsz66BMAlwEAIL3sdAkATAGc/UOF3lcAmjHLhhY7dmOxWDpbNiQashu2nbV9LJaOllj74YoF4Nz5dxdivKIXj99sa1osHS4btqZVAjZsPWu7WCwdLS+2+va/lZdzH7jXzyUAAKj9EgCQj1SmAKlNI4Dp/Nyjfzdd/eGxw/4XT8w/mnCggDja7Jf2ZyhjX560T557a8IlgA/+B4BpgPCHvC2X7av63PGHOEsBJUD4Q+1n/8sZLfcPY/4ZT38iFOL57KWDwDcilO3PCn5I1jzZumwBePmtdxc+PuFeAKCOIiD4IW8vr3Bpf8Xr/ZMKQJsDiwMKDGOa/db+CWnum/PusysVgNG4/8EUAMqcDAB1n/2PnQCEEMLH135o/BTg5CfmPxBtecmWAcDZf8Qsffnt/10x530REABUaNW8zWHIxgMAtZ/9TzIpwycG/K9PuAzwzZYv/k9dCgCgQrHz8/sTCsDESwDfjzgFAAC6N012t74HoO0Z/DddCgDA2X+v2Tt1ATAFAIByzv47mQCYAgBAXmf/MxWA2FMAJQAA4d/P2X9nE4CuGokSAIDwj3/2H8KYrwJeqVn82pqVHwv8k80vhb99ut0bbHz5MAAsm7Hj/Nc7s03qk/smwLYFAgBkW4QCMKlhTGooSgAAwn/Ys/9oEwAlAAD6Cf/eJgDzNg0AoHvzZnK0ewBMAQBw9p/m2X+rAjBN41ACABD+8cK/zUS+1QSgr0sBSgAANYV/HxncOsBvXPOhiU/uf6ujlfGZzf50MADp6jPvXmlZAFrfAzDNC+gquL9lEgCA8G8d/p0UACUAAOGfV/iHMONXAU96QTeu/sWmrxX9mfu+5xMHwPDhf+o3uvthE74P/5ULP+3s3rtevwq4y9DudIUDwMBZ1PeJbed38U8zBeg6vE0DAMj2rH/KHOvy7D/KBGCaF9h1YJsGACD8B54ALLlhiknAtzteiX9sEgBAREPk1qsRwn/wAhBjZSoCAKQe/LNkVawCEO0mwGlfcIyw/rZLAgAI/2EKgBIAgPBPM/xDiHgJ4EpDXg6IVTAAEPy5hn9vBSCFEqAIAJBDBvUR/r0WgBBCuOGqKUvAMxE3wL1KAABpZs+rF3/aWy4v9L2Cr5+yBPxdxA0RQgh/pAgAkFDe/KDH8B+kAKRUAhQBAMFfY/gPVgBSKwHKAIDQryn8By0As5QARQCA0oJ/yPAfvACkXAKUAQChX2r4J1EAcigBygCA0C8p/JMpALOWgKE3sjIAIPTnzYMUwj+pApBjCVAIAOoL/BLCP7kCsORjMxaBv0/ow7CcP1QOAGZS2nH9vxMK/qQLQAghfOwjvzBbCXj2N+0xAMQP/03fnS38f/yzJLN2IeWVPGsJUAQASCX4Uw7/5AuAaQAAzvorLgCmAQA466+0AMxbAhQBAPoI/pzCP7sCoAgAIPgrLgAhhPCrc5aAJf+gDAAQQviDOUN/yQ8zDP+sC4AiAIDgr7gAdFUElAEAoV9D8BdXABQBAAR/xQXgchH45fZF4HIhOK0QAGQV+Bu/29nP+uH//KzIrFwo/UPQZRFQBgDqCP2Sg7+aAhCrCCgFAOWEfU3BX10BWPLRiEVgOf+oHADM5fcjhvxyXqsk+KstAEOWAQDSUlvoKwCKAIDgr5wCoAwACH0FAIUAQOArACgEAAJfAUApABD2CgDKAYCQz9T/AWZcjGKv5uhQAAAAAElFTkSuQmCC';
+var deferredInstall=null,installedPin=false;
+var pinIsHttp=/^https?:$/.test(location.protocol);
+try{
+ if(!pinIsHttp){
+  // ملف محلي: إزالة رابط الـ manifest الثابت غير الموجود واستخدام نسخة مدمجة داخل الملف
+  var oldM=document.querySelector('link[rel=manifest]');if(oldM)oldM.parentNode.removeChild(oldM);
+  var pm={name:'تسجيل الغياب — عماد صموئيل',short_name:'تسجيل الغياب',description:'نظام تسجيل غياب التلاميذ والحضور',lang:'ar',dir:'rtl',
+   id:'taleem-ghyab-app',start_url:location.href.split('#')[0],scope:'./',display:'standalone',orientation:'portrait',
+   background_color:'#f3e6c4',theme_color:'#5a3d1e',
+   icons:[{src:PIN_I192,sizes:'192x192',type:'image/png',purpose:'any'},{src:PIN_I512,sizes:'512x512',type:'image/png',purpose:'any'},{src:PIN_I512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  var ml=document.createElement('link');ml.rel='manifest';ml.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(pm));document.head.appendChild(ml)}
+ var fl=document.createElement('link');fl.rel='icon';fl.type='image/png';fl.href=PIN_I192;document.head.appendChild(fl);
+ var al=document.createElement('link');al.rel='apple-touch-icon';al.href=PIN_I192;document.head.appendChild(al);
+}catch(e){}
+// ★ تسجيل عامل الخدمة (Service Worker) عند الفتح من رابط — يخزّن التطبيق كاملاً على الجهاز فيعمل بلا إنترنت ويستمر حتى لو سقط الرابط
+try{if('serviceWorker' in navigator&&pinIsHttp){navigator.serviceWorker.register('sw.js').catch(function(){})}}catch(e){}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;try{pinSync()}catch(e2){}});
+window.addEventListener('appinstalled',function(){installedPin=true;deferredInstall=null;
+ try{pinSync()}catch(e2){}
+ try{tst('✅ تم تثبيت التطبيق — ستجد أيقونة «تسجيل الغياب» ☥ على شاشتك الرئيسية')}catch(e2){}});
+function pinStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent||'')}
+function pinSync(){
+ // ★ الزر وبطاقة الإعدادات يظهران فقط عندما يدعم المتصفح التثبيت المباشر — ومخفيان تماماً في الملف المحلي
+ var show=!!deferredInstall;
+ var hd=gb('pinHdr');if(hd)hd.style.display=show?'block':'none';
+ var cd=gb('pinCard');if(cd)cd.style.display=show?'block':'none';
+ var el=gb('pinInf');if(!el)return;
+ var txt;
+ if(installedPin||pinStandalone())txt='✅ التطبيق مثبت — يعمل الآن من أيقونته ☥ على الشاشة الرئيسية بملء الشاشة كتطبيق مستقل';
+ else txt='✅ متصفحك يدعم التثبيت المباشر — اضغط «تثبيت الآن» ووافق على نافذة التثبيت فتُنشأ الأيقونة ☥ فوراً';
+ if(el.textContent!==txt)el.textContent=txt}
+setInterval(function(){try{pinSync()}catch(e){}},4000);
+function pinApp(){
+ try{
+  if(deferredInstall){
+   deferredInstall.prompt();
+   deferredInstall.userChoice.then(function(ch){
+    if(ch&&ch.outcome==='accepted')tst('✅ تم التثبيت — الأيقونة على الشاشة الرئيسية ✓');
+    deferredInstall=null;pinSync()});
+   return}
+  if(installedPin||pinStandalone()){tst('📲 التطبيق يعمل الآن كتطبيق مستقل — من أيقونته على الشاشة الرئيسية');return}
+  gb('pinMsg').innerHTML=isIOS()?
+   '📜 في متصفح سفاري: اضغط زر <b>المشاركة ⬆️</b> ثم اختر <b>«Add to Home Screen»</b> — تُنشأ الأيقونة فوراً':
+   '📌 دمجنا <b>بيانات التطبيق وأيقونته الرسمية ☥</b> داخل الملف — لكن قاعدة أمان في كروم تمنع أي صفحة ويب من إنشاء الأيقونة بنفسها عندما يُفتح كـ<b>ملف محلي</b>، وتسمح بذلك عند فتحه من <b>رابط</b> (وهكذا تعمل التطبيقات السابقة).<br><b>أسرع بديل الآن — لمستان فقط:</b><br>1️⃣ اضغط زر <b>⋮</b> أعلى يمين المتصفح<br>2️⃣ اختر <b>«إضافة إلى الشاشة الرئيسية»</b> — تُنشأ الأيقونة ☥ فوراً ويفتح التطبيق بملء الشاشة';
+  gb('pinM').style.display='flex'}
+ catch(e){tst('⚠️ تعذر التثبيت في هذا المتصفح')}
+ pinSync()}
+function pinClose(){gb('pinM').style.display='none'}
+
+// ═══ استيراد واتساب ═══
+// ★ محلّل مقاوم للرموز الخفية من نسخ واتساب + الأرقام العربية + يلتقط الكود أينما جاء بالسطر
+function parseWa(t){
+ var o=[],txt=String(t||'');
+ try{txt=txt.normalize('NFKC')}catch(e){}
+ txt=txt.replace(/[\u200B\u200E\u200F\u061C\u2066-\u2069\uFEFF\u00AD]/g,'')
+  .replace(/؛/g,';')
+  .replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))})
+  .replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))});
+ txt.split(/[\r\n\u2028\u2029]+/).forEach(function(l0){
+  var ix=l0.indexOf('كغ#');
+  if(ix<0)return;
+  var l=l0.slice(ix).trim();
+  var p=l.split('#');
+  if(p.length<5)return;
+  var d=p[1],c=p[2],t2=p[3]||'واتساب',b=p.slice(4).join('#'),ab=[];
+  if(b.trim()!=='كامل')b.split(';').forEach(function(sg){
+   var i=sg.lastIndexOf(':');
+   if(i>0){var n=sg.slice(0,i).trim(),c2=sg.slice(i+1).trim();
+    if(n)ab.push({n:n,c:(c2==='ع'||c2==='j')?'j':'g'})}});
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&c)o.push({date:d,className:c,teacher:t2,absent:ab})});
+ return o}
+// ★ استيراد ملفات التسجيل من التنزيلات — دفعة واحدة (يقرأ كل الملفات ثم يستوردها معاً)
+gb('kgF').addEventListener('change',function(e){
+ var fs=e.target.files;if(!fs||!fs.length)return;
+ var inf=gb('fInf'),all='',ok=0,bad=0,i=0;
+ function fin(){
+  if(!ok){inf.innerHTML='⛔ لم يُقرأ أي ملف';e.target.value='';return}
+  var rs=parseWa(all);
+  if(!rs.length){inf.innerHTML='⛔ قُرئت '+ok+' ملف — لا يوجد بها كود <b>كغ#</b> صالح';e.target.value='';return}
+  inf.innerHTML='📂 قُرئت <b>'+ok+'</b> ملف'+(bad?' (فشل '+bad+')':'')+' — تم الاستيراد ✓';
+  impWa2(all);e.target.value=''}
+ function next(){if(i>=fs.length){fin();return}
+  var f=fs[i++];var r=new FileReader();
+  r.onload=function(ev){ok++;all+='\n'+String(ev.target.result||'');next()};
+  r.onerror=function(){bad++;next()};
+  r.readAsText(f,'utf-8')}
+ next()});
+// ★ قارئ صفحة الرسائل — يقرأ ملفات .kg المختارة ويستوردها ثم يعرض المحادثات
+gb('kgF2').addEventListener('change',function(e){
+ var fs=e.target.files;if(!fs||!fs.length)return;
+ var all='',ok=0,i=0;
+ function next(){if(i>=fs.length){fin();return}
+  var r=new FileReader();
+  r.onload=function(ev){ok++;all+='\n'+String(ev.target.result||'');next()};
+  r.onerror=function(){next()};
+  r.readAsText(fs[i++],'utf-8')}
+ function fin(){
+  var rs=parseWa(all);
+  if(rs.length)impWa2(all);
+  gb('msgInf').innerHTML=ok?('📂 قُرئت <b>'+ok+'</b> ملف — استُوردت <b>'+rs.length+'</b> تسجيل'+(rs.length?' ✓':'')):'⛔ لا ملفات صالحة';
+  drawMsgs();e.target.value=''}
+ next()});
+// ★ محرك واجهة الدردشة — محادثة لكل معلم بأحدث رسالة
+function drawMsgs(){
+ var box=gb('msgLst');
+ if(!att.length){box.innerHTML='<div class="em">لا رسائل بعد — استورد ملفات .kg من الزر أعلاه</div>';return}
+ var seen={},list=[];
+ att.filter(function(r){return !bulkOnly(r)}).slice().sort(function(a,b){return (b.savedTs||0)-(a.savedTs||0)}).forEach(function(r){
+  var k=(r.teacher||'—')+'|'+(r.className||'');
+  if(!seen[k]){seen[k]=1;list.push(r)}});
+ gb('msgInf').innerHTML=gb('msgInf').innerHTML||('📨 <b>'+list.length+'</b> محادثة — أحدثها في الأعلى');
+ var h='';
+ list.forEach(function(r){
+  var nm=(r.teacher||'معلم').replace(/^👨‍🏫 /,'').split(' — ')[0];
+  var ini=nm.trim().charAt(0)||'م';
+  var tm=(r.savedAt||'').split('، ').pop()||'';
+  h+='<div class="chatW"><div class="chatH"><div class="chatA">'+esc(ini)+'</div>'+
+   '<div class="chatN"><b>'+esc(nm)+' — 🏛 '+esc(r.className)+'</b><small>🕒 '+esc(tm)+(r.via==='wa'?' — 📱 واتساب':' — 💻')+'</small></div>'+
+   '<span class="impOk">مستورد ✓</span></div>'+
+   '<div class="chatB">'+esc(repB(r))+'</div>'+
+   '<div class="chatF"><button class="bt bo bs" onclick="delRc(\''+r.date+'\',\''+esc(r.className)+'\')">🗑 حذف التسجيل</button></div></div>'});
+ box.innerHTML=h}
+function impWa(){var b=gb('waBox'),t=b.value;
+ if((!t||!t.trim())&&navigator.clipboard){try{navigator.clipboard.readText().then(function(x){b.value=x;impWa2(x)}).catch(function(){impWa2(t)})}catch(e){}return}
+ impWa2(t)}
+function impWa2(t){var rs=parseWa(t),inf=gb('waInf');
+ if(!rs.length){var dbg=String(t||'').trim();
+  inf.innerHTML='⛔ لم يُعثر على كود <b>كغ#</b> صالح'+(dbg?
+   '<br><small>النص الواصل يبدأ بـ: '+esc(Array.from(dbg).slice(0,60).join(''))+'…</small>':
+   '<br><small>لم يصل أي نص إلى المربع — اضغط مطولاً داخل المربع ثم «لصق» وحاول مجدداً</small>');
+  return}
+ var add=0,upd=0,ns=new Date().toLocaleString('ar-EG');
+ rs.forEach(function(r){var rec={date:r.date,className:r.className,absent:r.absent,savedTs:Date.now(),teacher:r.teacher,savedAt:ns,via:'wa'};
+  var i=att.findIndex(function(a){return a.date===r.date&&a.className===r.className});
+  if(i>-1){
+   if(att[i].pre){// ★ دمج التسجيل الإجمالي مع تسجيل المعلم الوارد — يبقى اليوم قابلاً للتعديل حتى الحفظ النهائي
+    var mrg=rec.absent.slice();
+    att[i].absent.forEach(function(x){if(!mrg.some(function(y){return y.n===x.n}))mrg.push(x)});
+    att[i].absent=mrg;att[i].savedTs=Date.now();att[i].savedAt=ns;att[i].teacher=r.teacher;att[i].via='wa'}
+   else att[i]=rec;
+   upd++}
+  else{att.push(rec);add++}
+  msgs.unshift({d:ns,c:r.className,m:repB(rec)})});
+ if(msgs.length>100)msgs.length=100;
+ Ss('att',att);snapshot();Ss('msgs',msgs);
+ gb('waBox').value='';
+ inf.innerHTML='✅ جديد: <b>'+add+'</b> — تحديث: <b>'+upd+'</b> ('+rs.map(function(r){return esc(r.className)}).join('، ')+')';
+ // ★ التحديث اللحظي: كل طالب يُسجّل في سجله فوراً وتتحدث كل الشاشات المفتوحة
+ tst('📥 استُوردت للنظام ✓ — سُجّل كل طالب في سجله لحظياً');
+ mon();drawMain();
+ if(gb('v-rec').classList.contains('on'))recs();
+ if(gb('v-bdg').classList.contains('on'))bdg();
+ if(gb('v-msg').classList.contains('on'))drawMsgs()}
+function lateT(){return CFG.late||'09:00'}
+function nowHM(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function lateCls(){if(nowHM()<lateT())return null;
+ var tk=todayKey();return classes().filter(function(c){return !att.some(function(a){return a.date===tk&&a.className===c&&!bulkOnly(a)})})}
+// ★ حفظ CFG كاملاً
+function setLate(v){if(!v)return;CFG.late=v;Ss('cfg',CFG);mon();var x=gb('sLt2');if(x)x.value=v}
+function mon(){gb('mBn').textContent='📅 اليوم: '+fd(todayKey())+(isHol(todayKey())?' — 🎉 عطلة رسمية':'');gb('ltIn').value=lateT();
+ var cls=classes(),lb=gb('lateBx');
+ if(!cls.length){gb('mInf').textContent='';gb('mTbl').innerHTML='<div class="em">استورد بيانات الطلاب أولاً</div>';lb.innerHTML='';return}
+ var tk=todayKey(),rc={};att.filter(function(a){return a.date===tk&&!bulkOnly(a)}).forEach(function(a){rc[a.className]=a});
+ var done=cls.filter(function(c){return rc[c]}).length;
+ var late=lateCls();
+ if(late===null)lb.innerHTML='<div class="ok" style="background:#e9dfc0;border-color:#a67c1a;color:#6b4a1f">🕐 التنبيه بعد الساعة <b>'+lateT()+'</b> — الآن '+nowHM()+'</div>';
+ else if(late.length)lb.innerHTML='<div class="lb2">⏰ <b>'+late.length+'</b> فصل متأخر (بعد '+lateT()+'): '+late.map(esc).join(' — ')+'</div>';
+ else lb.innerHTML='<div class="ok">✅ اكتمل استلام جميع الفصول ('+cls.length+'/'+cls.length+')</div>';
+ gb('mInf').innerHTML='مستلم <b>'+done+'</b> من <b>'+cls.length+'</b> فصل';
+ gb('mPr').style.width=(done/cls.length*100)+'%';
+ var h='<div class="cd" style="padding:8px"><table class="tbl"><tr><th>الفصل</th><th>المعلم</th><th>الوقت</th><th>غ/ع</th><th>المصدر</th><th></th></tr>';
+ cls.forEach(function(c){var r=rc[c],n=students.filter(function(s){return s.className===c}).length;
+  var isL=late&&late.indexOf(c)>-1;
+  if(r){var j=0,g=0;r.absent.forEach(function(x){if(x.c==='j')j++;else g++});
+   h+='<tr><td>'+esc(c)+'</td><td style="font-size:10.5px">'+esc(r.teacher||'')+'</td><td style="font-size:10px">'+esc((r.savedAt||'').split('، ').pop()||'')+'</td><td><b style="color:var(--red)">'+g+'</b>/<b style="color:#b8860b">'+j+'</b></td><td style="font-size:10px">'+(r.via==='wa'?'📱':'💻')+'</td><td><button class="bt bo bs" onclick="delRc(\''+todayKey()+'\',\''+esc(c)+'\')">🗑</button></td></tr>'}
+  else h+='<tr class="'+(isL?'late':'nr')+'"><td>'+esc(c)+(isL?' ⏰':'')+'</td><td>—</td><td>—</td><td>—</td><td>—</td><td>'+(isL?'متأخر':'⏳')+'</td></tr>'});
+ gb('mTbl').innerHTML=h+'</table></div>'}
+function delRc(dk,c){if(!confirm('حذف تسجيل «'+c+'» بتاريخ '+dk+'؟'))return;
+ att=att.filter(function(a){return !(a.date===dk&&a.className===c)});Ss('att',att);snapshot();mon();bdg();drawMsgs();tst('تم الحذف ✓')}
+// ═══ السجلات ═══
+function setRM(m){rm=m;['sgM','sgA','sgP'].forEach(function(id){gb(id).classList.remove('on')});
+ gb(m==='m'?'sgM':m==='a'?'sgA':'sgP').classList.add('on');
+ gb('mW').style.display=m==='m'?'block':'none';recs()}
+function recInit(){var ms=months();
+ gb('mSel').innerHTML=ms.map(function(mk){return '<option>'+mk+'</option>'}).join('');
+ var tk=todayKey();gb('mSel').value=ms.indexOf(tk.slice(0,7))>-1?tk.slice(0,7):ms[0];
+ var arr=classes(),cur2=gb('rCls').value;
+ gb('rCls').innerHTML='<option value="">كل الفصول</option>'+arr.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+ if(cur2&&arr.indexOf(cur2)>-1)gb('rCls').value=cur2;
+ recs()}
+// ★ الإحصائيات الصحيحة: الحضور من الأيام المستلمة فعلياً — ○ للفصل غير المرسل
+function recs(){var info=gb('rInf'),box=gb('recBx');
+ var sorted=allSrt(gb('rCls').value);
+ if(!students.length){info.textContent='';box.innerHTML='<div class="em">لا توجد بيانات طلاب</div>';return}
+ if(!sorted.length){info.textContent='';box.innerHTML='<div class="em">لا يوجد طلاب بالفلتر</div>';return}
+ var cf=gb('rCls').value,tag=cf?' — الفصل: <b>'+esc(cf)+'</b>':'',RG=regMap();
+ if(rm==='m'){var mk=gb('mSel').value,days=mDaysLst(mk,false),days2=mDaysLst(mk,true);
+  info.innerHTML='🗓 <b>'+mName(mk)+'</b>'+tag+' — أيام الدراسة: <b>'+days.length+'</b><br><small>🟥 غ — 🟡 ع — ✓ حاضر — ○ الفصل لم يُرسل — · لم يأتِ بعد — 🎉 العطلات الرسمية والجمعة والسبت مستثناة</small>';
+  var h='<div class="sx"><table class="gt"><tr><td class="nm" style="background:var(--bm);color:var(--gl);font-weight:800">الطالب/الفصل</td>';
+  days.forEach(function(dk){var dn=parseInt(dk.split('-')[2],10);
+   h+=days2.indexOf(dk)>-1?'<th>'+dn+'</th>':'<th class="ft">'+dn+'</th>'});
+  h+='<th>غ</th><th>ع</th><th>إج</th></tr>';
+  sorted.forEach(function(s){h+='<tr><td class="nm">'+esc(s.name)+' <small style="color:#8a7440">('+esc(s.className)+')</small></td>';
+   var cj=0,cg=0,rg=RG[s.className]||{};
+   days.forEach(function(dk){var c=absOn(s.name,s.className,dk),f=days2.indexOf(dk)===-1;
+    if(c==='j'){cj++;h+='<td class="abj">ع</td>'}
+    else if(c==='g'){cg++;h+='<td class="ab2">غ</td>'}
+    else if(f)h+='<td class="ft">·</td>';
+    else h+=rg[dk]?'<td class="pr">✓</td>':'<td class="ft">○</td>'});
+   h+='<td>'+cg+'</td><td>'+cj+'</td><th>'+(cg+cj||'')+'</th></tr>'});
+  box.innerHTML=h+'</table></div>';
+ }else if(rm==='a'){var ms=months();
+  info.innerHTML='📊 <b>السجل السنوي</b>'+tag+' — أيام الحضور من <b>الأيام المستلمة فعلياً</b> (الفصل غير المرسل لا يُحسب حضوراً)';
+  var h2='<div class="sx"><table class="gt"><tr><td class="nm" style="background:var(--bm);color:var(--gl);font-weight:800">الطالب/الفصل</td>';
+  ms.forEach(function(mk){h2+='<th>'+mName(mk).split(' ')[0]+'</th>'});
+  h2+='<th>الإجمالي</th></tr>';
+  sorted.forEach(function(s){h2+='<tr><td class="nm">'+esc(s.name)+' <small style="color:#8a7440">('+esc(s.className)+')</small></td>';
+   var tot=0;
+   ms.forEach(function(mk){var rd=regDaysMon(s.className,mk),ab=absMon(s.name,s.className,mk);
+    if(rd===0){h2+='<td class="ft">—</td>';return}
+    var pr=rd-ab;tot+=pr;h2+='<td class="'+(pr===rd?'pr':pr===0?'ab2':'')+'">'+pr+'</td>'});
+   h2+='<th>'+tot+'</th></tr>'});
+  box.innerHTML=h2+'</table></div>';
+ }else{
+  info.innerHTML='٪ <b>نسبة الحضور</b>'+tag+' — (الأيام المستلمة − الغياب) ÷ الأيام المستلمة × 100<br><small>⚠️ تُحسب على الأيام التي أُرسل فيها تسجيل الفصل فعلياً — اليوم غير المرسل لا يُعد حضوراً — 🎉 العطلات الرسمية والجمعة والسبت مستثناة من الغياب</small>';
+  var h3='<div class="cd" style="padding:8px"><table class="tbl"><tr><th>الطالب</th><th>الفصل</th><th>أيام مستلمة</th><th>الغياب (غ/ع)</th><th>الحضور</th><th>النسبة</th></tr>';
+  sorted.forEach(function(s){var ab=totalAbs(s.name,s.className),aj=absJ(s.name,s.className),ag=ab-aj,rd=regDaysCls(s.className),pr=rd-ab,p=rd>0?pr/rd*100:-1;
+   h3+='<tr><td style="text-align:right">'+esc(s.name)+(ab?' <span class="bdg">'+ab+'</span>':'')+'</td><td>'+esc(s.className)+'</td><td>'+rd+'</td><td><b style="color:var(--red)">'+ab+'</b> <small>(غ'+ag+'/ع'+aj+')</small></td><td style="color:var(--grn);font-weight:700">'+pr+'</td><td class="pc '+(p<0?'':pc(p))+'">'+(p<0?'—':f1(p)+'%')+'</td></tr>'});
+  box.innerHTML=h3+'</table></div>'}}
+function xExp(a,sh,f,cols){var ws=XLSX.utils.aoa_to_sheet(a);
+ if(cols)ws['!cols']=cols;try{ws['!views']=[{RTL:true}]}catch(e){}
+ var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sh);XLSX.writeFile(wb,f)}
+// ★ التصدير بالإحصائيات المصححة
+function expRec(){if(!students.length){alert('لا بيانات');return}
+ var sorted=allSrt(gb('rCls').value);if(!sorted.length){alert('لا طلاب بالفلتر');return}
+ var cf=gb('rCls').value,ft=cf?'_'+cf.replace(/\//g,'-'):'',RG=regMap();
+ if(rm==='m'){var mk=gb('mSel').value,days=mDaysLst(mk,false),days2=mDaysLst(mk,true);
+  var aoa=[['السجل الشهري — '+mName(mk)+(cf?' — '+cf:'')+' — '+(CFG.school||'')],['○ = الفصل لم يُرسل تسجيله هذا اليوم — فارغ = حاضر — - = لم يأتِ بعد'],[],
+   ['الطالب','الفصل'].concat(days.map(function(d){return parseInt(d.split('-')[2],10)})).concat(['غ','ع','الإجمالي'])];
+  sorted.forEach(function(s){var cj=0,cg=0,row=[s.name,s.className],rg=RG[s.className]||{};
+   days.forEach(function(dk){var c=absOn(s.name,s.className,dk);
+    if(c==='j'){cj++;row.push('ع')}else if(c==='g'){cg++;row.push('غ')}
+    else if(days2.indexOf(dk)>-1)row.push(rg[dk]?'':'○')
+    else row.push('-')});
+   row.push(cg,cj,cg+cj);aoa.push(row)});
+  xExp(aoa,'السجل الشهري','السجل_الشهري_'+mk+ft+'.xlsx',[{wch:24},{wch:10}].concat(days.map(function(){return {wch:4}})).concat([{wch:6},{wch:6},{wch:9}]));
+ }else if(rm==='a'){var ms=months();
+  var a2=[['السجل السنوي — '+(CFG.school||'')],['أيام الحضور من الأيام المستلمة فعلياً لكل شهر'],[],['الطالب','الفصل'].concat(ms.map(function(mk){return mName(mk)})).concat(['الإجمالي'])];
+  sorted.forEach(function(s){var tot=0,row=[s.name,s.className];
+   ms.forEach(function(mk){var rd=regDaysMon(s.className,mk),ab=absMon(s.name,s.className,mk);
+    if(rd===0)row.push('—');else{var pr=rd-ab;tot+=pr;row.push(pr)}});
+   row.push(tot);a2.push(row)});
+  xExp(a2,'السجل السنوي','السجل_السنوي'+ft+'.xlsx',[{wch:24},{wch:10}].concat(ms.map(function(){return {wch:10}})).concat([{wch:10}]));
+ }else{
+  var a3=[['نسب الحضور — '+(CFG.school||'')],['تُحسب على الأيام المستلمة فعلياً (الفصول غير المرسلة لا تُحسب حضوراً)'],[],['الطالب','الفصل','أيام مستلمة','غياب بدون عذر','غياب بعذر','إجمالي الغياب','أيام الحضور','نسبة الحضور %']];
+  sorted.forEach(function(s){var ab=totalAbs(s.name,s.className),aj=absJ(s.name,s.className),ag=ab-aj,rd=regDaysCls(s.className),pr=rd-ab;
+   a3.push([s.name,s.className,rd,ag,aj,ab,pr,rd>0?+((pr/rd*100).toFixed(1)):0])});
+  xExp(a3,'نسبة الحضور','نسب_الحضور'+ft+'.xlsx',[{wch:24},{wch:10},{wch:11},{wch:13},{wch:10},{wch:12},{wch:11},{wch:13}])}}
+function yest(){var d=new Date();d.setDate(d.getDate()-1);gb('bDt').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');bdg()}
+// ═══ ★ الميزانية: إظهار/إخفاء صفوف الفصول + طباعة تقرير منسق ═══
+var bRows=true;
+function tglBdg(){bRows=!bRows;bdg()}
+function prBdg(){var dk=gb('bDt').value||todayKey(),cls=classes();
+ if(!cls.length){alert('لا بيانات');return}
+ var rows=[],sR=0,sP=0,sG=0,sJ=0,rc2=0;
+ cls.forEach(function(c){var n=students.filter(function(s){return s.className===c}).length;
+  var r=att.find(function(a){return a.date===dk&&a.className===c});
+  if(r){rc2++;var j=0,g=0;r.absent.forEach(function(x){if(x.c==='j')j++;else g++});
+   var pr=n-g-j;sR+=n;sP+=pr;sG+=g;sJ+=j;
+   rows.push({c:c,n:n,pr:pr,g:g,j:j,pct:n?pr/n*100:0,r:r})}
+  else rows.push({c:c,n:n,r:null})});
+ var body=rows.map(function(r){
+  if(r.r)return '<tr><td>'+esc(r.c)+'</td><td>'+r.n+'</td><td>'+r.pr+'</td><td>'+r.g+'</td><td>'+r.j+'</td><td>'+r.pct.toFixed(1)+'%</td></tr>';
+  return '<tr class="nr"><td>'+esc(r.c)+'</td><td>'+r.n+'</td><td colspan="4">لم يُسجل</td></tr>'}).join('');
+ var tot=sR?'<tr class="tt"><td>الإجمالي</td><td>'+sR+'</td><td>'+sP+'</td><td>'+sG+'</td><td>'+sJ+'</td><td>'+(sP/sR*100).toFixed(1)+'%</td></tr>':'';
+ var absList='';
+ rows.forEach(function(r){if(!r.r)return;
+  r.r.absent.forEach(function(x){var s=students.find(function(y){return y.className===r.c&&y.name===x.n});
+   absList+='<tr><td>'+esc(x.n)+'</td><td>'+esc(r.c)+'</td><td>'+(x.c==='j'?'بعذر':'بدون عذر')+'</td><td dir="ltr">'+(s&&s.parent?esc(s.parent):'—')+'</td></tr>'})});
+ var w=window.open('','_blank');
+ if(!w){alert('⚠️ المتصفح منع النافذة — اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة');return}
+ w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>ميزانية الحضور — '+dk+'</title><style>'+
+  'body{font-family:Tahoma,Arial,sans-serif;margin:14px;color:#222}'+
+  'h1{font-size:19px;text-align:center;margin:2px 0}'+
+  '.sub{text-align:center;font-size:12px;color:#666;margin-bottom:10px}'+
+  'h2{font-size:15px;margin:14px 0 6px;border-bottom:2px solid #888;padding-bottom:3px}'+
+  'table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px}'+
+  'th,td{border:1px solid #777;padding:4px 5px;text-align:center}'+
+  'th{background:#eee}.tt{background:#eee;font-weight:800}.nr{color:#999}'+
+  '@media print{button{display:none}}'+
+  '</style></head><body>'+
+  '<h1>📈 ميزانية الحضور اليومي</h1>'+
+  '<div class="sub">🏫 '+(CFG.school||'—')+' — 📅 '+fd(dk)+' — الفصول: '+cls.length+' (مستلم '+rc2+') — طُبع: '+new Date().toLocaleString('ar-EG')+'</div>'+
+  '<table><tr><th>الفصل</th><th>المسجل</th><th>الحاضر</th><th>غ</th><th>ع</th><th>النسبة</th></tr>'+body+tot+'</table>'+
+  (absList?'<h2>🚫 قائمة الغائبين ('+(sG+sJ)+')</h2><table><tr><th>الطالب</th><th>الفصل</th><th>النوع</th><th>موبايل ولي الأمر</th></tr>'+absList+'</table>':'')+
+  '<div style="text-align:center;margin-top:12px;font-size:12px">☥ تسجيل الغياب — عماد صموئيل ☥</div>'+
+  '<div style="text-align:center;margin-top:8px"><button onclick="window.print()" style="padding:8px 22px;font-size:14px;cursor:pointer">🖨 طباعة</button></div>'+
+  '<scr'+'ipt>window.print()<\/scr'+'ipt></body></html>');
+ w.document.close()}
+function bdg(){var dk=gb('bDt').value||todayKey();
+ gb('bBn').innerHTML='📅 يوم: <b>'+fd(dk)+'</b>'+(dk===todayKey()?' <span class="bdg">اليوم</span>':'')+(isHol(dk)?' <span class="bdg j">🎉 عطلة رسمية</span>':'');
+ var tb=gb('bTgl');if(tb)tb.textContent=bRows?'🙈 إخفاء الفصول — الإجمالي فقط':'👁 إظهار الفصول';
+ var cls=classes();
+ if(!cls.length){gb('bOv').innerHTML='';gb('bTbl').innerHTML='<div class="em">لا بيانات</div>';gb('bCh').innerHTML='';gb('bPar').innerHTML='';return}
+ var rows=[],sR=0,sP=0,sA=0,rc2=0;
+ cls.forEach(function(c){var n=students.filter(function(s){return s.className===c}).length;
+  var r=att.find(function(a){return a.date===dk&&a.className===c});
+  if(r){rc2++;var ab=r.absent.length,pr=n-ab;sR+=n;sP+=pr;sA+=ab;
+   rows.push({c:c,n:n,pr:pr,ab:ab,pct:n?pr/n*100:0,r:r})}
+  else rows.push({c:c,n:n,r:null})});
+ var g=sR?sP/sR*100:0;
+ gb('bOv').innerHTML='<div class="big '+pc(g)+'">'+f1(g)+'%<small>📊 نسبة الحضور — سُجّل '+rc2+' من '+cls.length+' فصل'+(bRows?'':' — 🙈 الإجمالي فقط')+'</small></div>';
+ var h='<div class="cd" style="padding:8px"><table class="tbl"><tr><th>الفصل</th><th>المسجل</th><th>الحاضر</th><th>الغائب (غ/ع)</th><th>النسبة</th><th></th></tr>';
+ if(bRows)rows.forEach(function(r){
+  if(r.r){var j=0,g2=0;r.r.absent.forEach(function(x){if(x.c==='j')j++;else g2++});
+   h+='<tr><td>'+esc(r.c)+'</td><td>'+r.n+'</td><td style="color:var(--grn);font-weight:700">'+r.pr+'</td><td><b style="color:var(--red)">'+r.ab+'</b> <small>(غ'+g2+'/ع'+j+')</small></td><td class="pc '+pc(r.pct)+'">'+f1(r.pct)+'%</td><td><button class="bt bo bs" onclick="delRc(\''+dk+'\',\''+esc(r.c)+'\')">🗑</button></td></tr>'}
+  else h+='<tr class="nr"><td>'+esc(r.c)+'</td><td>'+r.n+'</td><td>—</td><td>—</td><td>لم يُسجل</td><td></td></tr>'});
+ if(sR)h+='<tr class="tt"><td>الإجمالي</td><td>'+sR+'</td><td>'+sP+'</td><td>'+sA+'</td><td class="pc '+pc(g)+'">'+f1(g)+'%</td><td></td></tr>';
+ gb('bTbl').innerHTML=h+'</table></div>';
+ if(!bRows){gb('bCh').innerHTML='';gb('bPar').innerHTML='';return}
+ var rc3=rows.filter(function(r){return r.r});
+ if(!rc3.length){gb('bCh').innerHTML='';gb('bPar').innerHTML='';return}
+ var mx=1;rc3.forEach(function(r){if(r.n>mx)mx=r.n});
+ var ch='<div class="orn">☥ ☥ ☥</div><div class="ttl">📊 الرسم البياني</div><div class="ch"><div class="cbs">';
+ rc3.forEach(function(r){ch+='<div class="cw"><div class="cp"><div class="cb p" style="height:'+(r.pr/mx*100)+'%"><b>'+r.pr+'</b></div><div class="cb a" style="height:'+(r.ab/mx*100)+'%"><b>'+r.ab+'</b></div></div><div class="cl">'+esc(r.c)+'</div></div>'});
+ gb('bCh').innerHTML=ch+'</div><div class="lg2"><span>🟩 الحاضرون</span><span>🟥 الغائبون</span></div></div>';
+ var ph='';
+ rc3.forEach(function(r){r.r.absent.forEach(function(x){var s=students.find(function(y){return y.className===r.c&&y.name===x.n});
+  var tg=x.c==='j'?' <span class="bdg j">ع</span>':' <span class="bdg">غ</span>';
+  ph+='<div class="cd" style="padding:8px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(x.n)+tg+'</b> <small style="color:#8a7440">('+esc(r.c)+')</small><br><small style="direction:ltr">'+(s&&s.parent?esc(s.parent):'⚠️ لا يوجد رقم')+'</small></div>'+
+  (s&&s.parent?'<button class="bt bl bs" onclick="ntP(\''+dk+'\',\''+esc(r.c)+'\',\''+esc(x.n)+'\')">📤 إشعار ولي الأمر</button>':'')+'</div>'})});
+ gb('bPar').innerHTML=ph?'<div class="ttl">📩 إشعار أولياء الأمور</div>'+ph:''}
+function ntP(dk,c,n){var s=students.find(function(x){return x.className===c&&x.name===n});
+ if(!s||!s.parent){alert('لا يوجد رقم');return}
+ var m=absMsgFor(s,c,totalAbs(n,c));
+ msgs.unshift({d:new Date().toLocaleString('ar-EG'),c:c,m:m});
+ if(msgs.length>100)msgs.length=100;
+ Ss('msgs',msgs);drawHis();openWa(s.parent,m)}
+function expBdg(){var dk=gb('bDt').value||todayKey(),cls=classes();
+ if(!cls.length){alert('لا بيانات');return}
+ var aoa=[['ميزانية الحضور — '+fd(dk)],['المدرسة: '+(CFG.school||'—')],[],['الفصل','المسجل','الحاضر','غ','ع','الإجمالي','النسبة %']];
+ var sR=0,sP=0,sG=0,sJ=0;
+ cls.forEach(function(c){var n=students.filter(function(s){return s.className===c}).length;
+  var r=att.find(function(a){return a.date===dk&&a.className===c});
+  if(r){var j=0,g=0;r.absent.forEach(function(x){if(x.c==='j')j++;else g++});
+   var pr=n-g-j;sR+=n;sP+=pr;sG+=g;sJ+=j;
+   aoa.push([c,n,pr,g,j,g+j,n?+((pr/n*100).toFixed(1)):0])}
+  else aoa.push([c,n,'لم يُسجل','','','',''])});
+ if(sR)aoa.push(['الإجمالي',sR,sP,sG,sJ,sG+sJ,+((sP/sR*100).toFixed(1))]);
+ xExp(aoa,'ميزانية '+dk,'ميزانية_الحضور_'+dk+'.xlsx',[{wch:10},{wch:9},{wch:9},{wch:7},{wch:7},{wch:10},{wch:12}])}
+
+// ═══ الطلاب ═══
+function pick(r,ns){var ks=Object.keys(r);for(var i=0;i<ns.length;i++)for(var j=0;j<ks.length;j++)if(String(ks[j]).trim()===ns[i])return r[ks[j]];return undefined}
+// ★ الاستيراد: الاسم/الصف/الفصل/الموبايل — عمود النوع القديم يُقرأ اختيارياً ويُتجاهل
+// ═══ استيراد Excel المحسّن ═══
+// يدعم XLS وXLSX، والعناوين العربية المختلفة، وجميع أوراق العمل
+// صف العناوين لا يشترط أن يكون في أول صف
+// عمود الموبايل اختياري، مع الحفاظ على الصفر الأول إن أمكن
+
+function kgExcelNormHeader(v) {
+  var s = String(v == null ? '' : v);
+
+  try {
+    s = s.normalize('NFKC');
+  } catch (e) {}
+
+  return s
+    .replace(/[\u200B-\u200F\uFEFF\u00A0]/g, '')
+    .replace(/[ـًٌٍَُِّْٰ]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/[^A-Za-z0-9\u0600-\u06FF]/g, '')
+    .toLowerCase();
+}
+
+function kgExcelColKind(v) {
+  var h = kgExcelNormHeader(v);
+
+  // اسم الطالب
+  if (
+    h === 'الاسم' ||
+    h === 'اسم' ||
+    h === 'الطالب' ||
+    h === 'name' ||
+    h.indexOf('اسمالطالب') >= 0 ||
+    h.indexOf('اسمالتلميذ') >= 0 ||
+    h.indexOf('اسمالطالبة') >= 0 ||
+    h.indexOf('اسماءالطلاب') >= 0 ||
+    h.indexOf('studentname') >= 0
+  ) {
+    return 'name';
+  }
+
+  // الصف الدراسي
+  if (
+    h.indexOf('الصف') >= 0 ||
+    h.indexOf('المرحلة') >= 0 ||
+    h === 'grade' ||
+    h === 'gradelevel'
+  ) {
+    return 'grade';
+  }
+
+  // الفصل أو الشعبة
+  if (
+    h.indexOf('الفصل') >= 0 ||
+    h === 'فصل' ||
+    h.indexOf('الشعبة') >= 0 ||
+    h === 'class' ||
+    h === 'section'
+  ) {
+    return 'class';
+  }
+
+  // رقم الهاتف: عمود اختياري
+  if (
+    h.indexOf('موبايل') >= 0 ||
+    h.indexOf('الموبيل') >= 0 ||
+    h.indexOf('الهاتف') >= 0 ||
+    h.indexOf('التليفون') >= 0 ||
+    h.indexOf('التلفون') >= 0 ||
+    h.indexOf('واتس') >= 0 ||
+    h.indexOf('رقموليالامر') >= 0 ||
+    h === 'وليالامر' ||
+    h.indexOf('mobile') >= 0 ||
+    h.indexOf('phone') >= 0
+  ) {
+    return 'phone';
+  }
+
+  return '';
+}
+
+function kgExcelText(v) {
+  if (v == null) return '';
+
+  return String(v)
+    .replace(/[\u200B-\u200F\uFEFF\u00A0]/g, '')
+    .trim();
+}
+
+function kgExcelPhone(v) {
+  var s = kgExcelText(v);
+
+  // تحويل الأرقام العربية والهندية إلى أرقام إنجليزية
+  s = s.replace(/[٠-٩]/g, function (d) {
+    return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  });
+
+  s = s.replace(/[۰-۹]/g, function (d) {
+    return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  });
+
+  // إزالة المسافات والشرطات وأي رموز غير رقمية
+  var p = s.replace(/\D/g, '');
+
+  // إصلاح بعض أرقام الموبايل المصرية التي فقدت الصفر الأول في Excel
+  if (
+    p.length === 10 &&
+    /^(10|11|12|15)/.test(p)
+  ) {
+    p = '0' + p;
+  }
+
+  return p;
+}
+
+gb('xlF').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0];
+
+  if (!f) return;
+
+  var rd = new FileReader();
+
+  rd.onload = function (ev) {
+    try {
+      if (typeof XLSX === 'undefined') {
+        throw new Error('مكتبة قراءة Excel غير محملة');
+      }
+
+      var wb = XLSX.read(
+        new Uint8Array(ev.target.result),
+        { type: 'array' }
+      );
+
+      var foundSheet = null;
+      var foundGrid = null;
+      var foundHeader = -1;
+      var foundMap = null;
+
+      // البحث في جميع أوراق العمل عن صف العناوين
+      for (
+        var si = 0;
+        si < wb.SheetNames.length && !foundSheet;
+        si++
+      ) {
+        var sheet = wb.Sheets[wb.SheetNames[si]];
+
+        var grid = XLSX.utils.sheet_to_json(sheet, {
+          header: 1,
+          defval: '',
+          raw: false,
+          blankrows: true
+        });
+
+        for (var ri = 0; ri < grid.length; ri++) {
+          var row = grid[ri] || [];
+          var map = {};
+
+          row.forEach(function (cell, ci) {
+            var kind = kgExcelColKind(cell);
+
+            if (kind && map[kind] === undefined) {
+              map[kind] = ci;
+            }
+          });
+
+          // الاسم والصف والفصل مطلوبة
+          // الموبايل اختياري
+          if (
+            map.name !== undefined &&
+            map.grade !== undefined &&
+            map.class !== undefined
+          ) {
+            foundSheet = sheet;
+            foundGrid = grid;
+            foundHeader = ri;
+            foundMap = map;
+            break;
+          }
+        }
+      }
+
+      if (!foundSheet) {
+        alert(
+          'لم أتمكن من تحديد أعمدة الطلاب في ملف Excel.\n\n' +
+          'تأكد من وجود صف واحد يحتوي على:\n' +
+          'اسم الطالب - الصف - الفصل.\n\n' +
+          'الموبايل اختياري، ولا يشترط أن يكون صف العناوين هو أول صف أو أن تكون البيانات في أول ورقة.'
+        );
+
+        e.target.value = '';
+        return;
+      }
+
+      var imported = [];
+      var skipped = 0;
+
+      // قراءة الطلاب ابتداءً من الصف التالي للعناوين
+      for (
+        var ri2 = foundHeader + 1;
+        ri2 < foundGrid.length;
+        ri2++
+      ) {
+        var row2 = foundGrid[ri2] || [];
+
+        var nm = kgExcelText(row2[foundMap.name]);
+        var gr = kgExcelText(row2[foundMap.grade]);
+        var cl = kgExcelText(row2[foundMap.class]);
+
+        var pa = '';
+
+        if (foundMap.phone !== undefined) {
+          pa = kgExcelPhone(row2[foundMap.phone]);
+        }
+
+        // تجاهل الصف الفارغ أو الطالب الذي تنقصه بيانات أساسية
+        if (!nm && !gr && !cl && !pa) {
+          continue;
+        }
+
+        if (!nm || !gr || !cl) {
+          skipped++;
+          continue;
+        }
+
+        var className = buildCls(gr, cl);
+
+        imported.push({
+          name: nm,
+          grade: gr,
+          cls: cl,
+          className: className,
+          gender: '',
+          order: imported.length,
+          parent: pa
+        });
+      }
+
+      if (!imported.length) {
+        alert(
+          'تم العثور على صف العناوين، ولكن لم يتم العثور على طلاب صالحين للاستيراد.\n\n' +
+          'تأكد من وجود اسم الطالب والصف والفصل في صفوف البيانات.'
+        );
+
+        e.target.value = '';
+        return;
+      }
+
+      // منع الاستبدال غير المقصود لبيانات الطلاب الموجودة
+      if (
+        students.length &&
+        !confirm(
+          'سيتم استبدال قائمة الطلاب الحالية بعدد ' +
+          imported.length +
+          ' طالب.\n' +
+          'ستظل سجلات الغياب التاريخية موجودة، لكن يجب التأكد من صحة قائمة الطلاب الجديدة.\n\n' +
+          'هل تريد متابعة الاستيراد؟'
+        )
+      ) {
+        e.target.value = '';
+        return;
+      }
+
+      students = imported;
+
+      Ss('students', students);
+      snapshot();
+
+      marks = {
+        d: todayKey(),
+        a: {}
+      };
+
+      Ss('marks', marks);
+
+      curCls = '';
+
+      drawMain();
+      drawHis();
+      fillTSel('tCls');
+      fillTSel('tClsO');
+      stInfo();
+
+      alert(
+        'تم استيراد بيانات الطلاب بنجاح ✓\n\n' +
+        'عدد الطلاب: ' + students.length + '\n' +
+        'عدد الفصول: ' + classes().length + '\n' +
+        'السجلات التي تم تجاوزها لعدم اكتمال بياناتها: ' + skipped +
+        '\n\nورقة العمل: ' + wb.SheetNames[wb.SheetNames.indexOf(
+          foundSheet ? wb.SheetNames.find(function (n) {
+            return wb.Sheets[n] === foundSheet;
+          }) : wb.SheetNames[0]
+        )]
+      );
+
+    } catch (err) {
+      alert(
+        'تعذر استيراد ملف Excel.\n\n' +
+        'تفاصيل الخطأ: ' +
+        (err && err.message ? err.message : 'ملف غير صالح')
+      );
+    }
+
+    e.target.value = '';
+  };
+
+  rd.onerror = function () {
+    alert('تعذر قراءة الملف. حاول فتح ملف Excel وحفظه مجددًا.');
+
+    e.target.value = '';
+  };
+
+  rd.readAsArrayBuffer(f);
+});
+// ★ القالب بعمود الموبايل
+function tmpl(){var ws=XLSX.utils.json_to_sheet([
+ {'اسم الطالب':'أحمد محمد','الصف':'الأول','الفصل':1,'الموبايل':'01123456789'},
+ {'اسم الطالب':'سارة سمير','الصف':'KG1','الفصل':2,'الموبايل':'01234567890'},
+ {'اسم الطالب':'محمد علي','الصف':'أولى ع','الفصل':3,'الموبايل':'01012345678'}]);
+ ws['!cols']=[{wch:22},{wch:12},{wch:8},{wch:15}];
+ var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'الطلاب');XLSX.writeFile(wb,'قالب_الطلاب.xlsx')}
+function addStu(){var n=gb('adN').value.trim(),g=gb('adG').value.trim(),c=gb('adC').value.trim(),p=gb('adP').value.replace(/\D/g,'');
+ if(!n||!g||!c){alert('أدخل الاسم والصف ورقم الفصل');return}
+ if(p&&!/^01\d{9}$/.test(p)){alert('رقم ولي الأمر يبدأ بـ01 (11 رقم)');return}
+ var cls=buildCls(g,c);
+ var mx=0;students.forEach(function(s){if((s.order||0)>mx)mx=s.order||0});
+ students.push({name:n,grade:g,cls:c,className:cls,gender:'',order:mx+1,parent:p});
+ Ss('students',students);snapshot();
+ gb('adN').value='';gb('adC').value='';gb('adP').value='';
+ drawMain();fillTSel('tCls');fillTSel('tClsO');stInfo();tst('أُضيف ✓ — الفصل: '+cls)}
+function clrStu(){if(!confirm('حذف جميع الطلاب؟'))return;
+ students=[];Ss('students',students);snapshot();
+ marks={d:todayKey(),a:{}};Ss('marks',marks);
+ curCls='';drawMain();fillTSel('tCls');fillTSel('tClsO');stInfo()}
+function stInfo(){gb('stInf').innerHTML=students.length?'✅ الطلاب: <b>'+students.length+'</b> — الفصول: <b>'+classes().length+'</b>':'⛔ لا توجد بيانات بعد'}
+
+// ═══ السجل ═══
+function drawHis(){gb('hCnt').textContent='💾 رسائل محفوظة: '+msgs.length+' (حد أقصى 100)';
+ var b=gb('hLst');
+ if(!msgs.length){b.innerHTML='<div class="em">لا توجد رسائل بعد</div>';return}
+ b.innerHTML=msgs.slice(0,60).map(function(h){return '<div class="hcard"><div class="hm"><span>🏫 '+esc(h.c)+' | 🕒 '+esc(h.d)+'</span></div><pre>'+esc(h.m)+'</pre></div>'}).join('')}
+function clrHis(){if(!confirm('مسح السجل؟'))return;msgs=[];Ss('msgs',msgs);drawHis()}
+
+// ═══ الإعدادات ═══
+// ★ fillSet يملأ الحد (افتراضي 10) + الرسالة الفردية + الجماعية + قائمة فصول التوليد فور الفتح
+function fillSet(){
+ if(!isCopy){gb('sSch').value=CFG.school;gb('sPr').value=CFG.principal;
+  gb('sS1').value=CFG.ys;gb('sS2').value=CFG.ye;gb('sWa').value=CFG.waRecv||'';gb('sLt').value=CFG.late||'09:00';
+  gb('sAbs').value=CFG.absAlert||10;gb('sMsg').value=CFG.absMsg||'';gb('sBMsg').value=CFG.bulkMsg||''}
+ else{gb('sSch2').value=CFG.school;gb('sS1b').value=CFG.ys;gb('sS2b').value=CFG.ye;
+  gb('sWa2').value=CFG.waRecv||'';gb('sLt2').value=CFG.late||'09:00';
+  gb('sAbs2').value=CFG.absAlert||10;gb('sMsg2').value=CFG.absMsg||'';gb('sBMsg2').value=CFG.bulkMsg||'';
+  fillTSel('tCls')}}
+function showStore(){
+ var total=0;
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  if(k.indexOf(NS)===0)total+=(localStorage.getItem(k)||'').length}}catch(e){}
+ var el=gb('stoInf');
+ if(el)el.innerHTML='📦 المساحة المستخدمة: <b>'+(total/1024).toFixed(1)+' KB</b> (مضغوطة)<br>♻️ تنظيف تلقائي للنسخ القديمة عند الامتلاء + نسخة احتياطية مزدوجة<br>🛡 سجلات الغياب محفوظة سنوياً كاملة — لا تُحذف أبداً'}
+function freeSpace(){Ss('msgs',[]);try{localStorage.removeItem(NS+'marks')}catch(e){}marks={d:todayKey(),a:{}};tst('🧹 حُررت المساحة ✓');showStore()}
+// ═══ ★ إدارة العطلات الرسمية من الإعدادات ═══
+function holAddUI(){var v=gb('hDIn').value;if(!v){alert('📅 اختر تاريخ العطلة أولاً');return}
+ if(isHol(v)){alert('هذا اليوم مسجَّل عطلة رسمية بالفعل');return}
+ holAdd(v);gb('hDIn').value='';holDrawSet();drawMain();tst('🎉 أُضيف للعطلات الرسمية: '+fd(v))}
+function holDelUI(s){if(!confirm('إزالة '+fd(s)+' من العطلات الرسمية؟\nسيعود اليوم يوماً دراسياً عادياً ويُحسب من أيام الغياب.'))return;
+ holDel(s);holDrawSet();drawMain();tst('↩ أُزيلت العطلة: '+fd(s))}
+function holDrawSet(){var el=gb('hLstSet');if(!el)return;
+ if(!HOL.length){el.innerHTML='<div class="inf" style="text-align:center">لا توجد عطلات مسجَّلة بعد — أضف أيام العطلات الرسمية بتاريخها (أعياد ومناسبات لا يوجد فيها دراسة)</div>';return}
+ el.innerHTML=HOL.slice().sort().map(function(s){return '<div class="stu"><span class="sn">🎉 '+fd(s)+' <small style="color:#8a7440">('+s+')</small></span><button class="bt br bs" onclick="holDelUI(\''+s+'\')">🗑 إزالة</button></div>'}).join('')}
+// ★ حفظ الإعدادات يشمل الحد + الرسالة الفردية + الجماعية ثم يحدّث شاشة التسجيل فوراً
+function saveSet(){var a=gb('sS1').value,b=gb('sS2').value;
+ if(!a||!b||pd(b)<=pd(a)){alert('⚠️ تحقق من تاريخي العام');return}
+ CFG.school=gb('sSch').value.trim();CFG.principal=gb('sPr').value.trim();
+ CFG.ys=a;CFG.ye=b;CFG.waRecv=gb('sWa').value.replace(/\D/g,'');CFG.late=gb('sLt').value||'09:00';
+ CFG.absAlert=+gb('sAbs').value||10;CFG.absMsg=gb('sMsg').value;CFG.bulkMsg=gb('sBMsg').value;
+ Ss('cfg',CFG);hdr();fillTSel('tClsO');drawMain();tst('حُفظت الإعدادات ✓')}
+function saveSet2(){var a=gb('sS1b').value,b=gb('sS2b').value;
+ if(!a||!b||pd(b)<=pd(a)){alert('⚠️ تحقق من تاريخي العام');return}
+ CFG.school=gb('sSch2').value.trim();CFG.ys=a;CFG.ye=b;
+ CFG.waRecv=gb('sWa2').value.replace(/\D/g,'');CFG.late=gb('sLt2').value||'09:00';
+ CFG.absAlert=+gb('sAbs2').value||10;CFG.absMsg=gb('sMsg2').value;CFG.bulkMsg=gb('sBMsg2').value;
+ Ss('cfg',CFG);hdr();fillTSel('tCls');drawMain();tst('حُفظت الإعدادات ✓')}
+// ★ تغيير الباسورد من الإعدادات: المالك بالرئيسية / المدير بالنسخ — يعمل للدخول وفتح التعديل
+function chgAdminPw(){
+ var cur=isCopy?(CFG.adminPass||'1234'):(CFG.pw||'owner123');
+ if(gb('cp1').value!==cur){alert('❌ الباسورد الحالي خاطئ');return}
+ if(gb('cp2').value.length<4){alert('الجديد 4 خانات فأكثر');return}
+ if(gb('cp2').value!==gb('cp3').value){alert('❌ التأكيد غير مطابق');return}
+ if(isCopy)CFG.adminPass=gb('cp2').value;else CFG.pw=gb('cp2').value;
+ Ss('cfg',CFG);
+ gb('cp1').value='';gb('cp2').value='';gb('cp3').value='';
+ tst('🔑 تم تغيير الباسورد — سيعمل للدخول وفتح التعديل ✓')}
+function wipeData(){
+ var p=gb('wpPw').value;
+ if(isCopy&&p!==adminPwOK()){alert('❌ الباسورد خاطئ');return}
+ if(!isCopy&&p!==CFG.pw){alert('❌ الباسورد خاطئ');return}
+ if(!confirm('سيتم مسح: الطلاب + سجلات الغياب + الرسائل.\nمتابعة؟'))return;
+ students=[];att=[];msgs=[];marks={d:todayKey(),a:{}};
+ Ss('students',students);Ss('att',att);Ss('msgs',msgs);
+ curCls='';editCopy=null;drawMain();drawHis();drawMsgs();stInfo();fillTSel('tCls');fillTSel('tClsO');
+ gb('wpPw').value='';tst('🗑 تم مسح البيانات ✓')}
+function expBk(){var d={app:'kg17',at:new Date().toLocaleString('ar-EG'),cfg:CFG,students:students,att:att,msgs:msgs,lics:lics,hols:HOL};
+ dl(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),'نسخة_احتياطية_'+(CFG.school||'رئيسية')+'_'+todayKey()+'.json');tst('⬇ صُدّرت ✓')}
+gb('bkF').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(ev){try{var d=JSON.parse(ev.target.result);
+  if(d.app!=='kg17'&&d.app!=='kg16'&&d.app!=='kg15'&&d.app!=='kg14'&&d.app!=='kg13'){alert('❌ ليس ملف نسخة احتياطية لهذا التطبيق');return}
+  if(!confirm('استيراد واستبدال البيانات؟'))return;
+  if(d.cfg)CFG=Object.assign(CFG,d.cfg);
+  if(d.students)students=d.students;
+  if(d.att)att=d.att;
+  if(d.msgs)msgs=d.msgs;
+  if(d.lics)lics=d.lics;
+  if(d.hols)HOL=d.hols.slice();hSave();holDrawSet();
+  Ss('students',students);Ss('att',att);snapshot();Ss('cfg',CFG);Ss('msgs',msgs);
+  hdr();drawMain();drawHis();drawMsgs();fillTSel('tCls');fillTSel('tClsO');fillSet();licDraw();
+  tst('⬆ استُوردت النسخة الاحتياطية ✓');
+ }catch(err){alert('خطأ في القراءة')}e.target.value=''};
+ r.readAsText(f)});
+
+// ═══ المالك ═══
+function owDraw(){gb('oWaInf').innerHTML=CFG.waRecv?'<b style="color:var(--grn)">✅ الرقم: '+CFG.waRecv+'</b> — يُدمج في ملفات المعلمين المولدة فقط':'⚠️ اضبط الرقم قبل توليد نسخ المعلمين'}
+function saveOWa(){var v=gb('oWa').value.replace(/\D/g,'');
+ if(!/^01\d{9}$/.test(v)){alert('رقم يبدأ بـ01 (11 رقم)');return}
+ CFG.waRecv=v;wrLS('cfg',CFG);owDraw();tst('📱 حُفظ رقم الاستلام ✓')}
+function fillTSel(id){var s=gb(id);if(!s)return;var cur=s.value,arr=classes();
+ s.innerHTML='<option value="">🏛 جميع الفصول</option>'+arr.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+ if(cur&&arr.indexOf(cur)>-1)s.value=cur}
+function chPW(){var o=gb('oP1').value,n=gb('oP2').value;
+ if(o!==CFG.pw){alert('❌ الحالي خاطئ');return}
+ if(n.length<4){alert('4 خانات فأكثر');return}
+ CFG.pw=n;wrLS('cfg',CFG);gb('oP1').value='';gb('oP2').value='';tst('🗝 تم التغيير ✓')}
+function clrLic(){if(!confirm('مسح سجل النسخ؟'))return;lics=[];wrLS('lics',lics);licDraw()}
+function delLic(i){lics.splice(i,1);wrLS('lics',lics);licDraw()}
+function licDraw(){var el=gb('licL');
+ if(!lics.length){el.innerHTML='<div class="em">لم تولّد أي نسخة بعد</div>';return}
+ el.innerHTML=lics.map(function(l,i){return '<div class="lrow"><span style="flex:1">'+esc(l.school)+' — '+
+  (l.type==='teachers'?('📦 نسخ معلمين — '+l.count+' فصل'):l.type==='day'?'يوم واحد':l.type==='year'?'عام كامل':'مدى الحياة')+
+  '<br><small style="color:#8a7440">'+esc(l.date)+(l.wa?' — 📱 '+l.wa:'')+'</small></span>'+
+  (l.code?'<b style="direction:ltr;letter-spacing:2px">'+esc(l.code)+'</b>':'')+
+  '<button class="bt bo bs" onclick="delLic('+i+')">🗑</button></div>'}).join('')}
+
+// ═══ التوليد ═══
+var _lz=null,_lzn='',_sb=null,_sbn='';
+function dlZAgain(){if(_lz)dl(_lz,_lzn)}
+async function shZ(){if(!_lz)return;if(!(await shr(_lz,_lzn,'نسخ المعلمين')))alert('استخدم زر التنزيل')}
+function dlSAgain(){if(_sb)dl(_sb,_sbn)}
+async function shS(){if(!_sb)return;if(!(await shr(_sb,_sbn,'نسخة تسجيل الغياب')))alert('استخدم زر التنزيل')}
+function genTeachers(btn){
+ var selId=isCopy?'tCls':'tClsO',resId=isCopy?'tRes':'tResO';
+ var wa=CFG.waRecv;
+ if(!wa){alert('📱 اضبط أولاً «واتساب استلام تسجيلات المعلمين» من الإعدادات');return}
+ var cls=classes();
+ if(!cls.length){alert('⚠️ استورد بيانات الطلاب أولاً');return}
+ var want=gb(selId).value;var list=want?[want]:cls;
+ btn.disabled=true;btn.textContent='⏳ جاري التوليد...';
+ var en=new TextEncoder();
+ // ★ تعليمات مركز الرسائل في ملف «اقرأني»
+ var files=[{n:'اقرأني_طريقة_الاستخدام.txt',d:en.encode('نسخ المعلمين — '+CFG.school+'\nوزّع كل ملف على معلم فصله.\nالمعلم يسجل ع/غ ثم «حفظ وتصدير» فيُنزّل ملف رسالة (.kg) وتفتح محادثتك أنت برقمك المسجل — يرفق الملف من 📎 ويرسل.\nأنت تستورد كل ملفات .kg دفعة واحدة من تبويب 💬 الرسائل (أو 📥 استيراد) — تظهر كمحادثات بأسماء المعلمين.\nرقم الاستلام: '+wa+'\n')}];
+ list.forEach(function(c){
+  var E={id:rid(),mode:'teacher',school:CFG.school,tClass:c,wa:wa,ys:CFG.ys,ye:CFG.ye,hols:HOL.slice(),
+   students:students.filter(function(s){return s.className===c})};
+  files.push({n:'معلم_'+c.replace(/[\\/:*?"<>|]/g,'-')+'.html',d:en.encode(buildCopy(E))})});
+ var z=zip(files),zn='نسخ_المعلمين_'+String(CFG.school||'مدرسة').replace(/[\\/:*?"<>|]/g,'_')+'.zip';
+ _lz=z;_lzn=zn;dl(z,zn);
+ lics.unshift({school:CFG.school,type:'teachers',count:list.length,date:new Date().toLocaleString('ar-EG'),wa:wa,file:zn});
+ if(!isCopy)wrLS('lics',lics);
+ licDraw();
+ gb(resId).innerHTML='<div class="ok">📦 نُزّل في التنزيلات: <b>'+esc(zn)+'</b> ('+list.length+' ملف معلم)</div>'+
+  '<div class="rw"><button class="bt bo" onclick="dlZAgain()">⬇ تنزيل مرة أخرى</button><button class="bt bl" onclick="shZ()">📤 مشاركة</button></div>';
+ tst('📦 توليدت نسخ المعلمين ✓');btn.disabled=false;btn.textContent='⚡ توليد نسخ المعلمين (ZIP)'}
+function genSale(btn){
+ // ★ نسخة البيع: تفعيل مرة واحدة — بعد الإغلاق تعود بالباسورد مباشرة بلا كود
+ var sc=gb('oSch').value.trim();
+ if(!sc){alert('اكتب اسم المدرسة المشترية');return}
+ var ty=gb('oTy').value;
+ btn.disabled=true;btn.textContent='⏳ جاري التوليد...';
+ var code=rcode(),exp;
+ if(ty==='day')exp=todayKey();
+ else if(ty==='year'){var d=pd(todayKey());d.setFullYear(d.getFullYear()+1);
+  exp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ else exp='2099-12-31';
+ var E={id:rid(),mode:'sale',school:sc,type:ty,exp:exp,codeHash:hash5(code),wa:'',ys:CFG.ys,ye:CFG.ye};
+ var html=buildCopy(E);
+ var fn='نسخة_'+sc.replace(/[\\/:*?"<>|]/g,'_')+'.html';
+ var b=new Blob([html],{type:'text/html;charset=utf-8'});
+ _sb=b;_sbn=fn;dl(b,fn);
+ lics.unshift({school:sc,type:ty,code:code,date:new Date().toLocaleString('ar-EG'),wa:'',file:fn});
+ if(!isCopy)wrLS('lics',lics);
+ licDraw();
+ gb('oRes').innerHTML='<div class="ok">✅ نُزّل: <b>'+esc(fn)+'</b> — تطبيق كامل بكل الصفحات مثل الأصلية</div>'+
+  '<div style="font-weight:800;margin-top:6px">🔑 كود التفعيل:</div><div class="bcd">'+code+'</div>'+
+  '<button class="bt bl bs" onclick="cpy(this)" data-c="'+code+'">📋 نسخ الكود</button>'+
+  '<div class="rw"><button class="bt bo" onclick="dlSAgain()">⬇ تنزيل مرة أخرى</button><button class="bt bl" onclick="shS()">📤 مشاركة</button></div>'+
+  '<div class="nt">💾 تحفظ تلقائياً في متصفح جهازها مثل الأصلية تماماً.<br>🔑 تفعيل مرة واحدة فقط — بعد الإغلاق تعود بالباسورد مباشرة بلا كود.<br>👨‍🏫 توليد نسخ المعلمين متاح للمشتري من ⚙️ الإعدادات برقم واتسابه.<br>💬 مركز الرسائل بواجهة المحادثات متاح فيها لاستلام ملفات المعلمين.<br>📩 إشعارات أولياء الأمور الجماعية متاحة فيها.<br>🚫 صفحة المالك وتوليد نسخ البيع محجوبان فيها.</div>';
+ tst('⚡ توليدت النسخة ✓');btn.disabled=false;btn.textContent='⚡ توليد نسخة للبيع + كود 5 خانات'}
+function cpy(b){var t=b.getAttribute('data-c');
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){tst('📋 نُسخ ✓')})}
+
+// ═══ ★ ربط زر الحفظ مباشرة بـ addEventListener — محصّن ضد أي فشل في onclick ═══
+gb('saveB').addEventListener('click',function(ev){
+ ev.preventDefault();ev.stopPropagation();
+ try{saveRec()}catch(e){alert('حدث خطأ عند الحفظ: '+e.message)}});
+gb('clrB').addEventListener('click',function(ev){ev.preventDefault();clrMrk()});
+
+// ═══ تشغيل ═══
+if(!marks.d)marks={d:todayKey(),a:{}};
+if(msgs.length>100)msgs.length=100;
+if(isTeacher){gb('tClsName').textContent=EMBED.tClass;
+ if(EMBED.students)students=EMBED.students.map(function(s,i){var o=Object.assign({},s);if(o.order==null)o.order=i;return o})}
+// ★ عرض اسم المدرسة في شاشتي الدخول والتفعيل عند إعادة فتح نسخة مفعّلة
+if(isCopy&&!isTeacher){
+ var _lg=gb('lgSch');if(_lg)_lg.textContent=CFG.school||EMBED.school||'';
+ var _ac=gb('acSch');if(_ac)_ac.textContent=EMBED.school||CFG.school||''}
+</script>
+</body>
+</html>
